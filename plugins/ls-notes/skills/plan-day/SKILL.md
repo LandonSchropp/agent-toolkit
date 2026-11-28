@@ -9,9 +9,15 @@ Invoke the `ls-notes:daily-note` skill first, for vault context and file path co
 
 The planning happens in `plan-day`, an app on the user's `PATH` that writes the results into the daily notes itself. It also carries tasks forward from earlier daily notes. Let it, and don't carry tasks into today's note by hand unless `plan-day` has already run today.
 
+## Days Off
+
+A day off is a weekend or a day the user's work calendar marks as time off, such as a holiday or vacation. Look for an all-day event on it that covers today. (A holidays calendar lists holidays the user may still work, so a holiday counts only when the user's work calendar marks it as time off.)
+
+On a day off, keep work out of planning unless the user brings it up. Leave out their work tasks, goals, deadlines, check-ins and project boards, even when another instruction asks you to review them during daily or weekly planning. A vault's local agent instructions may ask for that review, for example. If the user raises work, talk about it with them. Bringing it up yourself intrudes on their time off.
+
 ## Open Pull Requests
 
-Before opening `plan-day`, fill in the subtasks of today's `Update/merge open pull requests` Work task. Add the task to the Work section when today's note doesn't have it, and delete it when it ends up with no subtasks. Skip this on a weekend, or when the `plan-day` draft (see [Planning](#planning)) exists.
+Before opening `plan-day`, fill in the subtasks of today's `Update/merge open pull requests` Work task. Add the task to the Work section when today's note doesn't have it. Delete it when it ends up with no subtasks or today is a [day off](#days-off). Skip this when today's `plan-day` draft exists, which is a `draft.json` (see [Planning](#planning)) whose `date` is today.
 
 Find the user's pull requests in their work GitHub organization (the domain of their work email, without the TLD):
 
@@ -90,7 +96,7 @@ Mark the parent `[>]` when a subtask is `[>]` or `[<]`, and `[x]` otherwise.
 
 ## Standup
 
-After filling in the pull requests and before opening `plan-day`, draft the user's standup reply. Invoke the `ls-writing:standup` skill. Skip this on a Friday or a weekend, since there's no standup then, or when the `plan-day` draft exists.
+After filling in the pull requests and before opening `plan-day`, draft the user's standup reply. Invoke the `ls-writing:standup` skill. Skip this on a Friday or a [day off](#days-off), since there's no standup then, or when today's `plan-day` draft exists.
 
 ## Planning
 
