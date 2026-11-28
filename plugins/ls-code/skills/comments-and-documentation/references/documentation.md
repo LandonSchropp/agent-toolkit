@@ -2,6 +2,20 @@
 
 Documentation states the behavioral contract of the module it represents. For functions and methods, that means what each parameter means where its name and type don't say it, what the return value represents (unless void), and what can go wrong. _Observable behavior only._
 
+## Audience
+
+Document a public type, interface or config field from the point of view of someone using it. Say what they should set it to and what it does for them. How the implementation consumes the value isn't their concern.
+
+```ts
+// GOOD: Tells the person using it what it's for
+/** The section's name. This is rendered as an H2 in the prompt. */
+name: string;
+
+// BAD: Describes how the implementation uses it
+/** The section's heading, which entries name to go in it. */
+name: string;
+```
+
 ## Cut
 
 - Narration of the implementation: what it calls, what it awaits, what it loops over.
@@ -21,9 +35,9 @@ Growing a slim, clean documentation block while restructuring the code under it 
 
 ## Rationalizations
 
-| Thought                                         | Reality                                                          |
-| ----------------------------------------------- | ---------------------------------------------------------------- |
+| Thought                                         | Reality                                                                                                                |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | "I'll put it in the docstring instead"          | Same file, same essay. It leaves — usually into the commit message, a reference file only if durable and conventional. |
-| "I restructured this, so I'll document it more" | Same behavior, same documentation. Revert the expansion.         |
-| "The old docs were too sparse"                  | Sparse and correct is the target, not a defect to fix.           |
-| "The types are unclear, so I'll restate them"   | Fix the types. Documentation that mirrors them drifts from them. |
+| "I restructured this, so I'll document it more" | Same behavior, same documentation. Revert the expansion.                                                               |
+| "The old docs were too sparse"                  | Sparse and correct is the target, not a defect to fix.                                                                 |
+| "The types are unclear, so I'll restate them"   | Fix the types. Documentation that mirrors them drifts from them.                                                       |
