@@ -51,6 +51,12 @@ When the hook's approval message says it couldn't read the comments or close the
 
 Close the tab yourself rather than asking the user to.
 
+## Reopening a Closed Review
+
+If a review closes before the user approves it, they closed the tab by mistake or because Hunk froze. Reopen it right away by running the script again with the same arguments. Tell the user you reopened it.
+
+The user's `hunk-backup` Hunk extension saves each review's comments as they're written, so a closed review's comments aren't lost. Run `hunk backup list --repo <directory>` to find the closed review's backup, and `hunk backup show <timestamp>` to print its comments in the same JSON shape as `hunk session comment list --json`. Act on any comment there that has no reply from you yet.
+
 ## Rationalizations
 
 | Thought                                     | Reality                                              |
