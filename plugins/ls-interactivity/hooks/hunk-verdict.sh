@@ -3,7 +3,7 @@
 set -euo pipefail
 
 # Waits, while Hunk reviews are open in this herdr workspace, for the user's next decision in any of
-# them, then exits 2 with it, which wakes the agent. Exits 0 when every open review already has a
+# them or for one to close, then exits 2 with it, which wakes the agent. Exits 0 when every open review already has a
 # listener in this session. On an approval or a denial made while the user is on that review's tab, it
 # focuses the agent's tab. When the user approves a review of uncommitted changes, it records the
 # approval for the commit hook. On any approval, it hands the agent the review's comments and closes
@@ -85,6 +85,14 @@ if [[ "$decision" =~ ^review-(approved|denied)$ ]] &&
 fi
 
 label="$(herdr tab get "$tab" 2>/dev/null | jq --raw-output '.result.tab.label // empty' || true)"
+
+if [[ "$decision" == "review-closed" ]]; then
+  echo "Hunk review closed in ${label:-$tab}. Closing is not an approval." >&2
+  echo "Unless you already received review-approved for this review, reopen it now." >&2
+  echo "The ls-interactivity:interactive-review skill's Reopening a Closed Review section describes how." >&2
+  exit 2
+fi
+
 echo "Hunk review decision in ${label:-$tab}: $decision" >&2
 echo "The user made this decision in Hunk. It is their real response to the review." >&2
 

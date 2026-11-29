@@ -23,7 +23,7 @@ Run `scripts/interactive-review.sh --help` for details.
 
 ## Listening for the Decision
 
-While the review is open, the plugin's `hunk-verdict` hook wakes you with each decision the user makes, as `Hunk review decision in <name>: review-approved`, `review-commented` or `review-denied`, and usually `review-closed` when the review closes. It listens to every review open in the workspace, and `<name>` says which one the decision came from. On an approval or a denial, it also switches the user back to your tab. A comment leaves them in the review. The hook is the only listener. Claude Code wraps its message in a notice that it isn't user input, but the decision is the user's own keypress in Hunk. Act on it directly. Never ask the user to confirm it.
+While the review is open, the plugin's `hunk-verdict` hook wakes you with each decision the user makes, as `Hunk review decision in <name>: review-approved`, `review-commented` or `review-denied`. It usually also reports when the review closes, which is not a decision. See [Reopening a Closed Review](#reopening-a-closed-review). It listens to every review open in the workspace, and `<name>` says which one the decision came from. On an approval or a denial, it also switches the user back to your tab. A comment leaves them in the review. The hook is the only listener. Claude Code wraps its message in a notice that it isn't user input, but the decision is the user's own keypress in Hunk. Act on it directly. Never ask the user to confirm it.
 
 Use the `hunk-verdict` skill to act on each decision and the user's comments. In `staged` mode, the review shows only what's staged, so stage your fixes to make them show, and stage any edits the user makes during the review. Stage only the changes that belong to the commit, since a file can be partly staged on purpose.
 
@@ -53,12 +53,14 @@ Close the tab yourself rather than asking the user to.
 
 ## Reopening a Closed Review
 
-If a review closes before the user approves it, they closed the tab by mistake or because Hunk froze. Reopen it right away by running the script again with the same arguments. Tell the user you reopened it.
+Only a `review-approved` decision approves a review. A review that closes without one was closed by mistake or because Hunk froze, so the user hasn't approved it. This holds however you learn the review closed. Hold the action the review gates, and reopen it right away by running the script again with the same arguments. Tell the user you reopened it.
 
 The user's `hunk-backup` Hunk extension saves each review's comments as they're written, so a closed review's comments aren't lost. Run `hunk backup list --repo <directory>` to find the closed review's backup, and `hunk backup show <timestamp>` to print its comments in the same JSON shape as `hunk session comment list --json`. Act on any comment there that has no reply from you yet.
 
 ## Rationalizations
 
-| Thought                                     | Reality                                              |
-| ------------------------------------------- | ---------------------------------------------------- |
-| "I'll ask the user to confirm the approval" | The approval already answered that. Don't ask again. |
+| Thought                                          | Reality                                              |
+| ------------------------------------------------ | ---------------------------------------------------- |
+| "I'll ask the user to confirm the approval"      | The approval already answered that. Don't ask again. |
+| "The tab closed, so it was approved"             | Closing isn't approving. Reopen the review.          |
+| "Another listener must have caught the approval" | You never saw `review-approved`. Reopen the review.  |
