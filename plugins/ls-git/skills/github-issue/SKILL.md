@@ -46,6 +46,10 @@ A person reads this. Include what a maintainer needs to act, and stop:
 - Leave out speculation about the cause unless it was actually verified, and leave out the fix unless the user asked to propose one.
 - No AI attribution, no emoji, no offers to submit a pull request the user didn't make.
 
+## Include Screenshots
+
+When the user mentions or provides screenshots, copy each one next to the draft and put a placeholder for it in the body where it belongs, as `<!-- TODO: Add screenshot. -->`. Read each image to place it and to write alt text that describes what it shows. Keep a list of the screenshots in placeholder order, each with its alt text, since the upload replaces the placeholders in that order. When the user mentions screenshots without giving paths, take as many of the newest files in `~/Screenshots` as they mentioned. Name the ones you picked when presenting the draft.
+
 ## Get Approval
 
 Write the draft to a scratch file, plus an empty file to diff it against. Use the `ls-interactivity:interactive-review` skill in `diff <empty file> <draft>` mode.
@@ -56,7 +60,14 @@ Submit the issue only after the user explicitly approves the draft.
 
 ## Create It
 
-Split the approved draft with `head -n 1 <draft>` for the title and `tail -n +3 <draft> > <body>` for the body, then run whichever one applies:
+Split the approved draft with `head -n 1 <draft>` for the title and `tail -n +3 <draft> > <body>` for the body. Keep the body file next to the screenshots. Run `gh` from that directory, because `--attach` resolves its paths against the working directory.
+
+When the body has screenshot placeholders, check whether the user can push to the repository with `gh api repos/<owner>/<repo> --jq .permissions.push`. `--attach` fails without push access. Then upload them one of two ways:
+
+- **Issue with push access:** Replace each placeholder in the body file with `![<alt text>](./<file>.png)`, then add `--attach ./<file>.png` to `gh issue create` for each screenshot. `gh` uploads them and rewrites the body's references to point at the uploads. When an upload fails, `gh` still creates the issue and prints its URL. Upload the rest through the browser.
+- **Anything else:** Create it as below, then upload the screenshots by following [Browser Upload](references/browser-upload.md).
+
+Run whichever one applies:
 
 ```bash
 # An issue
@@ -79,3 +90,4 @@ Give the user the resulting URL.
 | "The search found something, but file it anyway" | A hit ends the task. Report the link instead of drafting.          |
 | "Long lines are hard to read, so I'll wrap them" | GitHub keeps every line break. One paragraph, one line.            |
 | "A full sentence makes the title precise"        | Five words at most. Name the problem; the body explains it.        |
+| "The user can drag the screenshot in later"      | You upload every screenshot. Each gets a placeholder.              |
