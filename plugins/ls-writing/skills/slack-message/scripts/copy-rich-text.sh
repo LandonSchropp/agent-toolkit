@@ -2,14 +2,46 @@
 
 set -euo pipefail
 
-# Puts an HTML file on the macOS clipboard as rich text, HTML and plain text at once.
+function print_help() {
+  echo "Usage: copy-rich-text.sh [options]"
+  echo
+  echo "Puts an HTML file on the macOS clipboard as rich text, HTML and plain text at once."
+  echo
+  echo "Options:"
+  echo
+  echo "  --file <path>    The HTML file to copy."
+  echo "  --help           Show this help message and exit."
+}
 
-if [[ $# -ne 1 ]]; then
-  echo "Usage: copy-rich-text.sh <file>" >&2
+# Parse arguments
+file=""
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+  --help)
+    print_help
+    exit 0
+    ;;
+  --file)
+    file="$2"
+    shift 2
+    ;;
+  *)
+    echo "Error: The option $1 is invalid." >&2
+    echo >&2
+    print_help >&2
+    exit 1
+    ;;
+  esac
+done
+
+# Validate required arguments
+if [[ -z "$file" ]]; then
+  echo "Error: The --file flag is required." >&2
+  echo >&2
+  print_help >&2
   exit 1
 fi
-
-file="$1"
 
 if [[ ! -f "$file" ]]; then
   echo "Error: The file $file doesn't exist." >&2
