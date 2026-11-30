@@ -3,8 +3,8 @@
 # frozen_string_literal: true
 
 # PreToolUse hook that blocks `git commit` until the pending changes have been reviewed. Reads a
-# tool-call description as JSON from stdin and denies it unless the target repo's current HEAD is
-# recorded as reviewed in the shared reviews database.
+# tool-call description as JSON from stdin and denies it unless the target checkout and its current
+# HEAD are recorded as approved in the shared reviews database.
 
 require "json"
 require "open3"
@@ -31,15 +31,15 @@ def review_disabled?
   !`sqlite3 #{DATABASE.shellescape} #{query.shellescape} 2>/dev/null`.strip.empty?
 end
 
-# Checks whether the pending work on a base has already been reviewed. Guard on the database file so
-# a fresh machine (no reviews recorded yet) doesn't create an empty one here.
+# Checks whether the pending work in a checkout has already been approved.
 #
+# @param checkout [String] The top-level directory of the checkout the commit is in.
 # @param head [String] The SHA of the commit the pending work builds on.
-# @return [Boolean] True when a review is recorded for the head.
-def reviewed?(head)
+# @return [Boolean] True when an approval is recorded for the checkout at the head.
+def reviewed?(checkout, head)
   return false unless File.exist?(DATABASE)
 
-  query = "SELECT 1 FROM reviews WHERE head = '#{head}' LIMIT 1;"
+  query = "SELECT 1 FROM approvals WHERE checkout = '#{checkout.gsub("'", "''")}' AND head = '#{head}' LIMIT 1;"
   !`sqlite3 #{DATABASE.shellescape} #{query.shellescape} 2>/dev/null`.strip.empty?
 end
 
@@ -174,7 +174,7 @@ end
 head = `git -C #{working_directory.shellescape} rev-parse --verify --quiet HEAD 2>/dev/null`.strip
 exit 0 if head.empty?
 
-# Allow the commit when the pending work on this base has already been reviewed.
-exit 0 if reviewed?(head)
+checkout = `git -C #{working_directory.shellescape} rev-parse --show-toplevel 2>/dev/null`.strip
+exit 0 if reviewed?(checkout, head)
 
 deny("The user has not reviewed these changes. Invoke the ls-interactivity:interactive-review skill, present the changes to the user, and only commit once the user signs off.")

@@ -2,19 +2,20 @@
 
 set -euo pipefail
 
-# SQLite database of reviewed commits.
+# SQLite database of approved checkouts.
 DATABASE="${XDG_STATE_HOME:-$HOME/.local/state}/agent-toolkit/ls-interactivity/reviews.db"
 
 function print_help() {
   echo "Usage: record-approval.sh --directory <path>"
   echo
-  echo "Records that the user approved the pending changes in a repository, so the"
-  echo "commit hook allows a commit built on its current HEAD. Does nothing before"
-  echo "the first commit, or for the temporary repository of a 'diff' review."
+  echo "Records that the user approved the pending changes in a checkout, so the"
+  echo "commit hook allows a commit in that checkout built on its current HEAD. Does"
+  echo "nothing before the first commit, or for the temporary repository of a 'diff'"
+  echo "review."
   echo
   echo "Options:"
   echo
-  echo "  --directory <path>  The repository the user approved."
+  echo "  --directory <path>  The checkout the user approved."
   echo "  --help              Show this help message and exit."
 }
 
@@ -56,15 +57,25 @@ if [[ "$(git config --get --local review.ephemeral)" == "true" ]]; then
   exit 0
 fi
 
+# Escape single quotes for SQL.
+checkout="$(git rev-parse --show-toplevel)"
+checkout="${checkout//\'/\'\'}"
+
 mkdir -p "$(dirname "$DATABASE")"
 
 sqlite3 "$DATABASE" "
-  CREATE TABLE IF NOT EXISTS reviews (head TEXT PRIMARY KEY NOT NULL);
+  DROP TABLE IF EXISTS reviews;
+
+  CREATE TABLE IF NOT EXISTS approvals (
+    checkout TEXT NOT NULL,
+    head     TEXT NOT NULL,
+    PRIMARY KEY (checkout, head)
+  );
 
   CREATE TABLE IF NOT EXISTS overrides (
     workspace   TEXT PRIMARY KEY NOT NULL,
     disabled_at INTEGER NOT NULL
   );
 
-  INSERT OR IGNORE INTO reviews (head) VALUES ('$head');
+  INSERT OR IGNORE INTO approvals (checkout, head) VALUES ('$checkout', '$head');
 "
