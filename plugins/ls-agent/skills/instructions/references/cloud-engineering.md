@@ -12,7 +12,7 @@ The user reviews once, on the stack's pull requests. Unlike Local Engineering, n
 
 1. Build the work following [Commits](commits.md), but in a different order for each commit: create the commit, push it, then run its pre-review, and amend the commit with any fixes before pushing again with `--force-with-lease`.
 2. Push the feature branch and open the stack's pull requests as drafts.
-3. Once the user approves the pull requests, invoke the `ls-git:ready-for-review` skill.
+3. Once the user approves the pull requests, invoke the skill that posts pull requests for review.
 
 ## Subagents
 

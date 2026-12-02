@@ -44,7 +44,7 @@ In a repository that integrates through pull requests, offer to open the pull re
 A main checkout closes the same way a linked worktree does. An agent closes itself out either way, even when its child worktrees are still open.
 
 - **Repositories that merge directly into the default branch:** On approval, invoke the `ls-git:git-merge-into-main` skill and follow it, then the `ls-agent:close-workspace` skill.
-- **Repositories that integrate through pull requests:** Invoke the `ls-git:stacked-pull-requests` skill for a stack. As soon as they're opened, invoke the `ls-git:babysit` skill. It carries the pull requests to merge and offers to close the workspace once they have. When the user approves posting them for review, invoke the `ls-git:ready-for-review` skill.
+- **Repositories that integrate through pull requests:** Invoke the `ls-git:stacked-pull-requests` skill for a stack. As soon as they're opened, invoke the `ls-git:babysit` skill. It carries the pull requests to merge and offers to close the workspace once they have. When the user approves posting them for review, invoke the skill that posts pull requests for review.
 
 ## Rationalizations
 

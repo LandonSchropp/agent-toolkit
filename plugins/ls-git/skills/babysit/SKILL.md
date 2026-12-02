@@ -5,7 +5,7 @@ description: Use as soon as a session opens pull requests, whether one or a whol
 
 # Babysit
 
-Carry this workspace's pull requests to merge. Babysit only the pull requests this session opened or was handed. Start the moment they're opened. Never mark a draft ready for review yourself. The `ls-git:ready-for-review` skill does that once the user approves.
+Carry this workspace's pull requests to merge. Babysit only the pull requests this session opened or was handed. Start the moment they're opened. Mark a draft ready for review only after the user approves posting it for review.
 
 The workspace stays open the whole time. Never close it while any of its pull requests is still open.
 
