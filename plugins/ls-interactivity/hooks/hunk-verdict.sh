@@ -2,9 +2,9 @@
 
 set -euo pipefail
 
-# Waits, while Hunk reviews are open in this herdr workspace, for the user's next decision in any of
-# them or for one to close, then exits 2 with it, which wakes the agent. Exits 0 when every open review already has a
-# listener in this session. On an approval or a denial made while the user is on that review's tab, it
+# Waits, while Hunk reviews this session opened are open, for the user's next decision in any of
+# them or for one to close, then exits 2 with it, which wakes the agent. Exits 0 when each of those
+# reviews already has a listener in this session. On an approval or a denial made while the user is on that review's tab, it
 # focuses the agent's tab. When the user approves a review of uncommitted changes, it records the
 # approval for the commit hook. On any approval, it hands the agent the review's comments and closes
 # the review tab.
@@ -13,10 +13,10 @@ session="$(jq --raw-output '.session_id')"
 
 [[ -n "${HERDR_WORKSPACE_ID:-}" ]] || exit 0
 
-# The session ID, tab, Hunk subcommand and repository of each Hunk review running in one of this
-# workspace's panes.
+# The session ID, tab, Hunk subcommand and repository of each Hunk review that this Claude session
+# opened in one of this workspace's panes.
 function find_reviews() {
-  local sessions
+  local sessions owners="${TMPDIR:-/tmp}/agent-toolkit/hunk-verdict/owners"
 
   sessions="$(hunk session list --json | jq --compact-output '[.sessions[] | {sessionId, pid, repository: .repoRoot}]')"
   [[ "$sessions" != "[]" ]] || return 0
@@ -24,6 +24,8 @@ function find_reviews() {
   herdr pane list --workspace "$HERDR_WORKSPACE_ID" |
     jq --raw-output '.result.panes[] | "\(.pane_id) \(.tab_id)"' |
     while read -r pane tab; do
+      [[ "$(cat "$owners/$pane" 2>/dev/null)" == "$session" ]] || continue
+
       herdr pane process-info --pane "$pane" </dev/null |
         jq --raw-output --argjson sessions "$sessions" --arg tab "$tab" \
           '.result.process_info.foreground_processes[] as $process

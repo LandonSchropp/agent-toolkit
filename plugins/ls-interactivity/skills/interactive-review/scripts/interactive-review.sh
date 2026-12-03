@@ -7,7 +7,8 @@ function print_help() {
   echo
   echo "Opens Hunk in a background herdr tab named <name> and prints the repository"
   echo "holding the review, which in diff mode is a temporary one. Returns right after"
-  echo "starting Hunk; it doesn't wait for a decision. Must run inside herdr."
+  echo "starting Hunk; it doesn't wait for a decision. Must run inside herdr, from"
+  echo "Claude Code. Only the session that opened a review can reload it."
   echo
   echo "If a review of the same repository is already open, reloads it in place,"
   echo "keeping the user's comments. If a review of another repository is open,"
@@ -167,6 +168,11 @@ if [[ -z "${HERDR_ENV:-}" ]]; then
   exit 1
 fi
 
+if [[ -z "${CLAUDE_CODE_SESSION_ID:-}" ]]; then
+  echo "Error: This command can only be run by Claude Code." >&2
+  exit 1
+fi
+
 mode="${positionals[0]:-}"
 
 if [[ -z "$mode" ]]; then
@@ -261,9 +267,20 @@ diff)
 esac
 
 tab="$(review_tab)"
+owners="${TMPDIR:-/tmp}/agent-toolkit/hunk-verdict/owners"
 
 # When a review is already open, reload it with these changes rather than opening another.
 if [[ -n "$tab" ]]; then
+  pane="$(
+    herdr pane list --workspace "$HERDR_WORKSPACE_ID" |
+      jq --raw-output --arg tab "$tab" 'first(.result.panes[] | select(.tab_id == $tab) | .pane_id)'
+  )"
+
+  if [[ "$(cat "$owners/$pane" 2>/dev/null)" != "$CLAUDE_CODE_SESSION_ID" ]]; then
+    echo "Error: Another session's review named $name is open in this workspace. Pick another --name." >&2
+    exit 1
+  fi
+
   open_directory="$(review_directory "$tab")"
 
   if [[ "$open_directory" != "$(pwd -P)" ]]; then
@@ -289,6 +306,10 @@ else
     herdr tab create --workspace "$HERDR_WORKSPACE_ID" --cwd "$PWD" --label "$name" --no-focus |
       jq --raw-output '.result.root_pane.pane_id'
   )"
+
+  # Record this session as the review's owner before Hunk starts.
+  mkdir -p "$owners"
+  echo "$CLAUDE_CODE_SESSION_ID" >"$owners/$pane"
 
   # The trailing `exit` closes the tab when Hunk quits.
   herdr pane run "$pane" "$command; exit" >/dev/null
