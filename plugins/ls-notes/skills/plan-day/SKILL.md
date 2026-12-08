@@ -17,7 +17,7 @@ On a day off, keep work out of planning unless the user brings it up. Leave out 
 
 ## Open Pull Requests
 
-Before opening `plan-day`, fill in the subtasks of today's `Update/merge open pull requests` Work task. Add the task to the Work section when today's note doesn't have it. Delete it when it ends up with no subtasks or today is a [day off](#days-off). Skip this when today's `plan-day` draft exists, which is a `draft.json` (see [Planning](#planning)) whose `date` is today.
+Before opening `plan-day`, fill in the subtasks of today's `Update/merge open pull requests` Work task. Add the task to the Work section when today's note doesn't have it. Delete it from today's note when today is a [day off](#days-off). Delete it from today's note or an earlier one when it ends up with no subtasks. Skip this when today's `plan-day` draft exists, which is a `draft.json` (see [Planning](#planning)) whose `date` is today.
 
 Find the user's pull requests in their work GitHub organization (the domain of their work email, without the TLD):
 
