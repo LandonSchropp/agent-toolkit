@@ -14,16 +14,15 @@ Draft the user's reply to their team's standup thread from their daily notes.
 5. Ask the user for the blockers and live-time items, since the daily notes don't record them.
 6. Invoke the `ls-writing:slack-message` skill to show the draft and copy it.
 
-The reply answers the thread's three questions:
+The thread asks four questions: what the user did yesterday, what they're focused on today, whether they're blocked or need clarification and from whom, and whether they want live time for a demo, technical plan, AI workflow learning or decision. The reply answers them as a numbered list. Yesterday and Today hold nested items, which Slack shows as letters. Leave out any section with nothing in it.
 
 ```markdown
-1. WYD
-   1. Yesterday
-      1. Removed the checkout feature flag ([ABC-123](https://linear.app/...))
-   2. Today
-      1. Prepping the [<Project Name>](https://...) kickoff
-2. <Blockers>
-3. <Live-time requests>
+1. Yesterday
+   1. <Finished task> ([ABC-123](https://linear.app/...))
+2. Today
+   1. <Task in progress>
+3. <Blocker>
+4. <Live-time request>
 ```
 
 ## Rationalizations
