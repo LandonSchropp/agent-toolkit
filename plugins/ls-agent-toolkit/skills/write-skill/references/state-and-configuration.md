@@ -7,6 +7,6 @@ A skill that needs to keep state or configuration stores it outside the reposito
 - State: Records a skill keeps between runs, such as logs or history, go in `${XDG_STATE_HOME:-$HOME/.local/state}`.
 - Cache: Files a skill can regenerate go wherever Claude puts them by default.
 
-Within a base directory, everything goes under a directory named for the skill's toolkit, nested by plugin and skill as needed: `<toolkit>/<plugin>/<skill>/` (such as `${XDG_STATE_HOME:-$HOME/.local/state}/agent-toolkit/ls-notes/plan-day/draft.json`). Files that several skills in a plugin share go in the plugin's directory, and the skills that use them agree on the file names.
+Within a base directory, everything goes under a directory named for the skill's toolkit, nested by plugin and skill as needed: `<toolkit>/<plugin>/<skill>/` (such as `${XDG_STATE_HOME:-$HOME/.local/state}/agent-toolkit/<plugin>/<skill>/history.json`). Files that several skills in a plugin share go in the plugin's directory, and the skills that use them agree on the file names.
 
 Always write the path with its fallback, as above.
