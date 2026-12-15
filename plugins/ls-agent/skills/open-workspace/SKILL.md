@@ -21,6 +21,8 @@ The label is what the herdr sidebar shows, and it truncates past sixteen charact
 
 Name the task in two or three hyphenated words. Drop everything the branch carries for Git's sake rather than the reader's, starting with the Linear issue key: `abc-123-collapse-duplicate-sessions` is a fine branch and a useless label, where `collapse-dupes` reads at a glance.
 
+When the task is part of a larger body of work listed in `${XDG_CONFIG_HOME:-$HOME/.config}/agent-toolkit/ls-agent/project-prefixes.json`, start the label with that work's prefix and a hyphen, as in `ab-merge-dupes`. The prefix counts toward the sixteen characters.
+
 ## Interrupted Opens
 
 When the user stops the script before it prints a workspace ID, the workspace may already be open with an idle agent and no prompt. Deal with whatever the user interrupted for first. Then run `herdr worktree list --cwd <project path>` and look for the branch. If it has an open workspace, tell the user once, naming the workspace by its label, and ask whether to send the prompt or close it. Do neither on your own, because the user stopped the open on purpose.

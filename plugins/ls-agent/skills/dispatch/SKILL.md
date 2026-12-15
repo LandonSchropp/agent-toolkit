@@ -12,21 +12,25 @@ Concretely: create no files, change no files, in any repository, including throu
 
 The one exception is the user's notes in `~/Notes`. Keeping them current is part of tracking the work, not doing it.
 
+## The Project's Prefix
+
+Some bodies of work give every workspace label one prefix, even when the work spans several repositories. `${XDG_CONFIG_HOME:-$HOME/.config}/agent-toolkit/ls-agent/project-prefixes.json` maps the name the user gives each of them to its prefix. When the work this session coordinates is listed there, track every other workspace whose label starts with its prefix and a hyphen, including ones the user or another agent opened, so their closings wake you too. Find them in `herdr workspace list` and register each one not yet registered with `track-workspace.sh` (see [Waking Up](#waking-up)). Do this each time you wake.
+
 ## The User's Own Workspaces
 
-Workspaces the user opened themselves are work they chose to prioritize. Leave them alone: don't close them, question them, or treat them as yours to track.
+Workspaces without the prefix that the user opened themselves are work they chose to prioritize. Leave them alone: don't close them, question them, or treat them as yours to track.
 
 ## Workflow
 
 1. Get the parallelization, which lives at `/tmp/[slugified-title].md`. Use the `ls-agent:parallelize` skill if there isn't one yet. Work through it one stage at a time.
-2. Start listening (see [Waking Up](#waking-up)).
+2. Start listening (see [Waking Up](#waking-up)). When the work has a prefix, register the prefixed workspaces (see [The Project's Prefix](#the-projects-prefix)).
 3. Propose the next stage's tasks to start, along with any earlier task the user passed over. Start only the ones the user picks. Use the `ls-agent:delegate` skill once per task.
 4. Report what was started: the task, its project, and the workspace label.
 5. End the turn. The hook wakes you when a workspace closes.
 
 ## Waking Up
 
-This plugin's hook wakes this session when a workspace it started closes. Turn it on before starting any task:
+This plugin's hook wakes this session when a workspace it tracks closes. Turn it on before starting any task:
 
 ```bash
 scripts/start-listening.sh --session ${CLAUDE_SESSION_ID}
@@ -61,7 +65,7 @@ After a silent turn, Claude Code may add a note saying your response had no visi
 | "Edit is gone but I can still use Bash"               | The rule is no edits, not no `Edit`. Delegate it.                            |
 | "I'll let the user know where things stand"           | A message nobody has to act on is an interruption. Say nothing.              |
 | "The harness asked for a visible response"            | The harness isn't the user. Staying quiet still wins. Send nothing.          |
-| "The user's side quest needs checking on"             | The user opened it. Leave it alone.                                          |
+| "The user's side quest needs checking on"             | It doesn't carry the prefix. Leave it alone.                                 |
 | "The next stage is ready, so I'll start it"           | Propose it. The user decides what starts.                                    |
 | "A slot opened up, so I'll offer a later task"        | Stages run whole. Wait until the whole current stage finishes.               |
 | "The task looks done, I'll close its workspace"       | Workspaces close themselves. Wait for it to disappear.                       |
