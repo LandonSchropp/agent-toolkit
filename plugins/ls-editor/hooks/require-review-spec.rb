@@ -15,6 +15,8 @@ require "tmpdir"
 SCRIPT = File.expand_path("require-review.rb", __dir__)
 RECORD_APPROVAL = File.expand_path("record-approval.sh", __dir__)
 DISABLE_REVIEW = File.expand_path("../skills/disable-review/scripts/disable-review.sh", __dir__)
+HANDS_OFF = File.expand_path("../skills/hands-off/scripts/hands-off.sh", __dir__)
+HANDS_ON = File.expand_path("../skills/hands-off/scripts/hands-on.sh", __dir__)
 
 RSpec.describe "require-review" do
   let(:temporary_directory) { Dir.mktmpdir }
@@ -87,6 +89,36 @@ RSpec.describe "require-review" do
         database = File.join(ENV.fetch("XDG_STATE_HOME"), "agent-toolkit", "ls-editor", "reviews.db")
         run("sqlite3", database, "UPDATE disabled_reviews SET expires_at = strftime('%s', 'now') - 1;")
       end
+
+      it "denies a commit that hasn't been reviewed" do
+        expect { run_hook(worktree) }.to denied
+      end
+    end
+  end
+
+  context "when hands-off is running in the workspace" do
+    before do
+      ENV["HERDR_WORKSPACE_ID"] = "workspace"
+      run(HANDS_OFF)
+    end
+
+    it "allows a commit that hasn't been reviewed" do
+      expect { run_hook(worktree) }.to allowed
+    end
+
+    context "when two hours have passed" do
+      before do
+        database = File.join(ENV.fetch("XDG_STATE_HOME"), "agent-toolkit", "ls-editor", "reviews.db")
+        run("sqlite3", database, "UPDATE disabled_reviews SET expires_at = expires_at - 2 * 3600;")
+      end
+
+      it "allows a commit that hasn't been reviewed" do
+        expect { run_hook(worktree) }.to allowed
+      end
+    end
+
+    context "when the workspace is hands-on again" do
+      before { run(HANDS_ON) }
 
       it "denies a commit that hasn't been reviewed" do
         expect { run_hook(worktree) }.to denied
