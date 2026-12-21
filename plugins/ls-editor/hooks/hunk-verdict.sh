@@ -14,24 +14,21 @@ session="$(jq --raw-output '.session_id')"
 [[ -n "${HERDR_WORKSPACE_ID:-}" ]] || exit 0
 
 # The session ID, tab, Hunk subcommand and repository of each Hunk review that this Claude session
-# opened in one of this workspace's panes.
+# opened in this workspace.
 function find_reviews() {
-  local sessions owners="${TMPDIR:-/tmp}/agent-toolkit/hunk-verdict/owners"
+  local sessions state pid
 
   sessions="$(hunk session list --json | jq --compact-output '[.sessions[] | {sessionId, pid, repository: .repoRoot}]')"
   [[ "$sessions" != "[]" ]] || return 0
 
-  herdr pane list --workspace "$HERDR_WORKSPACE_ID" |
-    jq --raw-output '.result.panes[] | "\(.pane_id) \(.tab_id)"' |
-    while read -r pane tab; do
-      [[ "$(cat "$owners/$pane" 2>/dev/null)" == "$session" ]] || continue
+  for state in "${TMPDIR:-/tmp}/agent-toolkit/hunk-verdict/reviews/$HERDR_WORKSPACE_ID-"*/; do
+    [[ "$(cat "$state/session" 2>/dev/null)" == "$session" ]] || continue
+    pid="$(cat "$state/pid" 2>/dev/null)" || continue
 
-      herdr pane process-info --pane "$pane" </dev/null |
-        jq --raw-output --argjson sessions "$sessions" --arg tab "$tab" \
-          '.result.process_info.foreground_processes[] as $process
-            | $sessions[] | select(.pid == $process.pid)
-            | "\(.sessionId) \($tab) \($process.argv[1]) \(.repository)"'
-    done
+    jq --raw-output --argjson sessions "$sessions" --argjson pid "$pid" \
+      --arg tab "$(cat "$state/tab")" --arg subcommand "$(cat "$state/subcommand")" \
+      '$sessions[] | select(.pid == $pid) | "\(.sessionId) \($tab) \($subcommand) \(.repository)"' <<<null
+  done
 }
 reviews="$(find_reviews 2>/dev/null)" || exit 0
 [[ -n "$reviews" ]] || exit 0

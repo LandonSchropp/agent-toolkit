@@ -106,30 +106,13 @@ function prepare_diff() {
   git add --all --force
 }
 
-# The review tab named $name open in this workspace, if any.
+# The tab of this workspace's review named $name, if its Hunk is still running.
 function review_tab() {
-  herdr tab list --workspace "$HERDR_WORKSPACE_ID" |
-    jq --raw-output --arg name "$name" '.result.tabs[] | select(.label == $name) | .tab_id'
-}
+  local pid
 
-# The Hunk subcommand a review tab was launched with, `diff` or `show`. A reload doesn't change it.
-function review_subcommand() {
-  local pane
-
-  pane="$(
-    herdr pane list --workspace "$HERDR_WORKSPACE_ID" |
-      jq --raw-output --arg tab "$1" 'first(.result.panes[] | select(.tab_id == $tab) | .pane_id)'
-  )"
-
-  herdr pane process-info --pane "$pane" |
-    jq --raw-output --argjson pids "$(hunk session list --json | jq --compact-output '[.sessions[].pid]')" \
-      'first(.result.process_info.foreground_processes[] | select(.pid as $pid | $pids | index($pid)) | .argv[1])'
-}
-
-# The directory a review tab was opened in.
-function review_directory() {
-  herdr pane list --workspace "$HERDR_WORKSPACE_ID" |
-    jq --raw-output --arg tab "$1" 'first(.result.panes[] | select(.tab_id == $tab) | .cwd)'
+  pid="$(cat "$state/pid" 2>/dev/null)" || return 0
+  hunk session list --json | jq --exit-status --argjson pid "$pid" 'any(.sessions[]; .pid == $pid)' >/dev/null &&
+    cat "$state/tab" || true
 }
 
 directory=""
@@ -172,6 +155,13 @@ if [[ -z "${CLAUDE_CODE_SESSION_ID:-}" ]]; then
   echo "Error: This command can only be run by Claude Code." >&2
   exit 1
 fi
+
+# Match the tab label run-command.sh gives the review.
+name=$(printf '%s' "$name" | tr '[:upper:] _' '[:lower:]-')
+
+# The session, tab, Hunk subcommand, directory and Hunk process ID of this workspace's review named
+# $name.
+state="${TMPDIR:-/tmp}/agent-toolkit/hunk-verdict/reviews/$HERDR_WORKSPACE_ID-$name"
 
 mode="${positionals[0]:-}"
 
@@ -267,21 +257,15 @@ diff)
 esac
 
 tab="$(review_tab)"
-owners="${TMPDIR:-/tmp}/agent-toolkit/hunk-verdict/owners"
 
 # When a review is already open, reload it with these changes rather than opening another.
 if [[ -n "$tab" ]]; then
-  pane="$(
-    herdr pane list --workspace "$HERDR_WORKSPACE_ID" |
-      jq --raw-output --arg tab "$tab" 'first(.result.panes[] | select(.tab_id == $tab) | .pane_id)'
-  )"
-
-  if [[ "$(cat "$owners/$pane" 2>/dev/null)" != "$CLAUDE_CODE_SESSION_ID" ]]; then
+  if [[ "$(cat "$state/session")" != "$CLAUDE_CODE_SESSION_ID" ]]; then
     echo "Error: Another session's review named $name is open in this workspace. Pick another --name." >&2
     exit 1
   fi
 
-  open_directory="$(review_directory "$tab")"
+  open_directory="$(cat "$state/directory")"
 
   if [[ "$open_directory" != "$(pwd -P)" ]]; then
     echo "Error: A review of $open_directory is already open in this workspace. Close it first." >&2
@@ -290,7 +274,7 @@ if [[ -n "$tab" ]]; then
 
   # The hunk-verdict hook records an approval only for a review launched as `hunk diff`, so a reload
   # must keep the subcommand the review was launched with.
-  if [[ "$(review_subcommand "$tab")" != "${hunk_arguments[0]}" ]]; then
+  if [[ "$(cat "$state/subcommand")" != "${hunk_arguments[0]}" ]]; then
     echo "Error: The open review can't switch between commit mode and the other modes. Close it first." >&2
     exit 1
   fi
@@ -299,26 +283,23 @@ if [[ -n "$tab" ]]; then
   hunk session reload --repo "$PWD" -- "${hunk_arguments[@]}" >/dev/null
 # Otherwise, open Hunk in a new review tab.
 else
-  # A shell in the herdr tab evaluates this string, so every word is quoted for it.
-  printf -v command '%q ' hunk "${hunk_arguments[@]}"
+  rm -rf "$state"
+  mkdir -p "$state"
+  echo "$CLAUDE_CODE_SESSION_ID" >"$state/session"
+  echo "${hunk_arguments[0]}" >"$state/subcommand"
+  pwd -P >"$state/directory"
 
-  pane="$(
-    herdr tab create --workspace "$HERDR_WORKSPACE_ID" --cwd "$PWD" --label "$name" --no-focus |
-      jq --raw-output '.result.root_pane.pane_id'
-  )"
+  # The tab's shell evaluates this string, so every word is quoted for it. It records the shell's PID,
+  # which `exec` hands to Hunk.
+  printf -v command 'echo $$ > %q; exec %s' "$state/pid" "$(printf '%q ' hunk "${hunk_arguments[@]}")"
 
-  # Record this session as the review's owner before Hunk starts.
-  mkdir -p "$owners"
-  echo "$CLAUDE_CODE_SESSION_ID" >"$owners/$pane"
-
-  # The trailing `exit` closes the tab when Hunk quits.
-  herdr pane run "$pane" "$command; exit" >/dev/null
+  "$(dirname "$0")/../../editor/scripts/run-command.sh" \
+    --command "$command" --name "$name" --background >"$state/tab"
 
   # Wait for this tab's Hunk to register.
   for _ in {1..20}; do
-    pids="$(herdr pane process-info --pane "$pane" | jq --compact-output '[.result.process_info.foreground_processes[].pid]')" &&
-      hunk session list --json |
-      jq --exit-status --argjson pids "$pids" 'any(.sessions[]; .pid as $pid | $pids | index($pid))' >/dev/null &&
+    pid="$(cat "$state/pid" 2>/dev/null)" &&
+      hunk session list --json | jq --exit-status --argjson pid "$pid" 'any(.sessions[]; .pid == $pid)' >/dev/null &&
       break
     sleep 0.5
   done
