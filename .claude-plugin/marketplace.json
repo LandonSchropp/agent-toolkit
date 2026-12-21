@@ -30,7 +30,7 @@
     {
       "name": "ls-editor",
       "source": "./plugins/ls-editor",
-      "description": "Editor and code review skills"
+      "description": "Editor, workspace and code review skills"
     },
     {
       "name": "ls-code",

@@ -15,7 +15,7 @@ function print_help() {
   echo "Options:"
   echo
   echo "  --project <name>   Project to open, as named by 'herdr-project list'."
-  echo "  --branch <branch>  Branch to create the worktree on."
+  echo "  --branch <branch>  Branch to open or create the worktree on."
   echo "  --label <label>    Workspace label, at most $MAX_LABEL_LENGTH characters."
   echo "  --help             Show this help message and exit."
 }

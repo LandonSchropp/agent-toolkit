@@ -11,7 +11,7 @@ Opens a project's Git worktree as a herdr workspace and waits until its agent is
 scripts/open-workspace.sh --project <name> --branch <branch> --label <label>
 ```
 
-It prints the workspace ID, the handle for prompting that agent. The branch does not need to exist.
+It prints the workspace ID, the handle for prompting that agent. The branch does not need to exist. To reopen a closed workspace, run it with that workspace's branch.
 
 Use this script in place of `herdr-project open`. Invoke the `herdr-project` skill for the project names and for the main workspace that opens beside the worktree's. The script returns the worktree's agent, never the main one.
 
@@ -29,7 +29,7 @@ When the user stops the script before it prints a workspace ID, the workspace ma
 
 ## Closing
 
-The agent working in the workspace closes it, from inside, never the agent that opened it. Don't invoke `ls-agent:close-workspace` from here. It closes whatever `$HERDR_WORKSPACE_ID` points at, which is your own workspace, not the one you just opened.
+The agent working in the workspace closes it, from inside, never the agent that opened it. Don't invoke `ls-editor:close-workspace` from here. It closes whatever `$HERDR_WORKSPACE_ID` points at, which is your own workspace, not the one you just opened.
 
 ## Rationalizations
 

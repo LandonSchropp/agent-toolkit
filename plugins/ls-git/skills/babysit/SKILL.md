@@ -34,7 +34,7 @@ Handle each line by its `feedback` and `status`:
 - **CI failed:** Open each of the `failingChecks` URLs, find the cause and fix it. If the failure is flaky, rerun it with `gh run rerun --failed`.
 - **Merge conflicts:** Update the branch onto its parent. For a stack, use the `ls-git:stacked-pull-requests` skill to sync it.
 - **Ready to merge:** See [Merging](#merging).
-- **Merged or closed:** Once every pull request is, offer to close the workspace. On approval, use the `ls-agent:close-workspace` skill to close it.
+- **Merged or closed:** Once every pull request is, offer to close the workspace. On approval, use the `ls-editor:close-workspace` skill to close it.
 - **Anything else:** Waiting for CI, review or the merge queue resolves on its own.
 
 Before asking the user whether to post a draft for review, handle the feedback and failing checks in the monitor's lines so far.
