@@ -7,9 +7,8 @@ function print_help() {
   echo
   echo "Find the Claude Code session that created a pull request: the one whose 'gh pr create'"
   echo "output contains the pull request's URL. Prints one JSON object per match, with the"
-  echo "session ID, the directory and branch the session started in, the herdr workspace open on"
-  echo "that directory and the pane running the session. The workspace and pane are null when"
-  echo "they aren't open. Prints nothing when no session created it."
+  echo "session ID and the directory and branch the session started in. Prints nothing when no"
+  echo "session created it."
   echo
   echo "Options:"
   echo
@@ -55,23 +54,4 @@ fi
           .type == "tool_result" and (.tool_use_id as $id | $ids | index($id)) and (.content | tostring | test($pattern))))
       | first(.[] | select(.cwd)) | {session: .sessionId, directory: .cwd, branch: .gitBranch}
     ' "$session_file"
-  done |
-  while read -r match; do
-    session=$(jq --raw-output .session <<<"$match")
-    directory=$(jq --raw-output .directory <<<"$match")
-
-    pane=$(herdr agent list |
-      jq --raw-output --arg session "$session" \
-        'first(.result.agents[] | select(.agent_session.value == $session) | .pane_id) // empty')
-
-    if [[ -n "$pane" ]]; then
-      workspace="${pane%%:*}"
-    else
-      workspace=$({ herdr worktree list --cwd "$directory" 2>/dev/null || true; } |
-        jq --raw-output --arg directory "$directory" \
-          'first(.result.worktrees[]? | select(.path == $directory) | .open_workspace_id) // empty')
-    fi
-
-    jq --compact-output --arg workspace "$workspace" --arg pane "$pane" \
-      '. + {workspace: ($workspace | if . == "" then null end), pane: ($pane | if . == "" then null end)}' <<<"$match"
   done

@@ -14,7 +14,7 @@ The one exception is the user's notes in `~/Notes`. Keeping them current is part
 
 ## The Project's Prefix
 
-Some bodies of work give every workspace label one prefix, even when the work spans several repositories. `${XDG_CONFIG_HOME:-$HOME/.config}/agent-toolkit/ls-agent/project-prefixes.json` maps the name the user gives each of them to its prefix. When the work this session coordinates is listed there, track every other workspace whose label starts with its prefix and a hyphen, including ones the user or another agent opened, so their closings wake you too. Find them in `herdr workspace list` and register each one not yet registered with `track-workspace.sh` (see [Waking Up](#waking-up)). Do this each time you wake.
+Some bodies of work give every workspace label one prefix, even when the work spans several repositories. `${XDG_CONFIG_HOME:-$HOME/.config}/agent-toolkit/ls-agent/project-prefixes.json` maps the name the user gives each of them to its prefix. When the work this session coordinates is listed there, track every other workspace whose label starts with its prefix and a hyphen, including ones the user or another agent opened, so their closings wake you too. Find them with the `ls-editor:editor` skill's `list-workspaces.sh` and register each one not yet registered with `track-workspace.sh` (see [Waking Up](#waking-up)). Do this each time you wake.
 
 ## The User's Own Workspaces
 

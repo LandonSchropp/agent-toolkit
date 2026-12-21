@@ -1,6 +1,6 @@
 ---
 name: editor
-description: Use when a skill needs to run a command in its own tab and wait for it, such as an editor or a TUI the user works in.
+description: Use when a skill needs to run a command in its own tab and wait for it, such as an editor or a TUI the user works in, or to list the open workspaces and the agents in them.
 user-invocable: false
 ---
 
@@ -30,3 +30,7 @@ A tab left over from an earlier session has no task ID. Close that one by tab ID
 tab_id=$(herdr tab list --workspace "$HERDR_WORKSPACE_ID" | jq -r --arg label "<label>" '.result.tabs[] | select(.label == $label) | .tab_id')
 [[ -n "$tab_id" ]] && herdr tab close "$tab_id"
 ```
+
+## Listing Workspaces
+
+Run `scripts/list-workspaces.sh`. It prints one JSON object per open workspace, with its ID, label, project and each agent's Claude Code session and working directory.
