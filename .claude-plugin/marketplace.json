@@ -33,6 +33,11 @@
       "description": "Skills that let the user interact with the agent in a more user-friendly, intuitive way"
     },
     {
+      "name": "ls-editor",
+      "source": "./plugins/ls-editor",
+      "description": "Editor skills"
+    },
+    {
       "name": "ls-code",
       "source": "./plugins/ls-code",
       "description": "Language-agnostic coding skills"
