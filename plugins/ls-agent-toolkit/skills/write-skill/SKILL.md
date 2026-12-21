@@ -50,7 +50,7 @@ When a skill needs to store files outside the repository, such as state, configu
 
 ## Interactive File Editing
 
-When a skill needs the user to edit a file mid-workflow and hand the result back, have its SKILL.md invoke the `ls-interactivity:interactive-edit` skill.
+When a skill needs the user to edit a file mid-workflow and hand the result back, have its SKILL.md invoke the `ls-editor:interactive-edit` skill.
 
 ## Claude Duet Skills
 

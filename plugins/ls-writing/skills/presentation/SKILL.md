@@ -13,7 +13,7 @@ The user writes or dictates what goes into the talk, and you turn it into the ou
 2. Once the outline is settled, have the user dictate what goes on each slide, then rewrite the file as a second version organized by slide. Give each slide a numbered H2 title, such as `## 1. <Slide Title>`, with two H3 sections:
    - `Slide`: What the user asked for on the slide, listed in the order it appears, one click at a time.
    - `Notes`: The part of the speaker notes said over that slide.
-3. After each section or slide, show the user the change with the `ls-interactivity:interactive-review` skill. Act on their comments, and move on once they approve it.
+3. After each section or slide, show the user the change with the `ls-editor:interactive-review` skill. Act on their comments, and move on once they approve it.
 
 ## Build
 

@@ -8,7 +8,7 @@ Use the `trash` command in place of `rm` when removing files.
 
 Every commit is reviewed before it is created. Present each commit's changes for review and create the commit only after the user signs off. Drive the review yourself.
 
-The decision the `ls-interactivity:interactive-review` skill delivers (approve, comment or deny) is the only signal that matters. Never ask the user whether they're ready to commit or want another look. A commit hook also blocks `git commit` until an approved review is on record, as a backstop. Act on the decision directly rather than relying on the hook to tell you.
+The decision the `ls-editor:interactive-review` skill delivers (approve, comment or deny) is the only signal that matters. Never ask the user whether they're ready to commit or want another look. A commit hook also blocks `git commit` until an approved review is on record, as a backstop. Act on the decision directly rather than relying on the hook to tell you.
 
 The decision and the user's comments are independent signals, so read both. They combine into these cases:
 
@@ -20,7 +20,7 @@ The decision and the user's comments are independent signals, so read both. They
 
 The review step in [Commits](commits.md) is this one:
 
-1. Present the changes for review. Invoke the `ls-interactivity:interactive-review` skill, normally in `working` mode; follow its own guidance on when to use `staged` mode instead.
+1. Present the changes for review. Invoke the `ls-editor:interactive-review` skill, normally in `working` mode; follow its own guidance on when to use `staged` mode instead.
 2. Read the decision and the user's comments, and follow the matching case above.
 
 ## Running Commands

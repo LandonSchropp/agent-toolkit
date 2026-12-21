@@ -11,7 +11,7 @@ For a new project, use the `ls-code:project-conventions` skill to create the roo
 
 ## README
 
-`README.md` is one of the few files the user reads and approves. It describes the product's primary interface, so the user sets its direction. Every change to it goes through `ls-interactivity:interactive-review` in `staged` mode with only `README.md` staged, and is committed on its own before any other work continues. No other file ever appears in a review.
+`README.md` is one of the few files the user reads and approves. It describes the product's primary interface, so the user sets its direction. Every change to it goes through `ls-editor:interactive-review` in `staged` mode with only `README.md` staged, and is committed on its own before any other work continues. No other file ever appears in a review.
 
 The README opens, above everything else, with this callout:
 
@@ -25,7 +25,7 @@ The README opens, above everything else, with this callout:
 Directly after the line requiring agents to read `README.md`, `AGENTS.md` has this instruction:
 
 ```markdown
-Invoke the `ls-agent:vibe` skill and follow its instructions. At the start of every session, ask the user to run `/ls-interactivity:disable-review`.
+Invoke the `ls-agent:vibe` skill and follow its instructions. At the start of every session, ask the user to run `/ls-editor:disable-review`.
 ```
 
 ## Coverage
@@ -45,7 +45,7 @@ Forks of someone else's project are the exception. Don't add tests for the code 
 
 ## Approval
 
-Outside the README, this replaces the `ls-interactivity:interactive-review` steps of the commit process from `ls-agent:instructions`; the rest still applies. After `ls-code:pre-review`, hand the change off for the user to try instead of opening a review. The user approves a change by trying it and saying it looks good, or by running `/ls-interactivity:disable-review`. Either one means commit.
+Outside the README, this replaces the `ls-editor:interactive-review` steps of the commit process from `ls-agent:instructions`; the rest still applies. After `ls-code:pre-review`, hand the change off for the user to try instead of opening a review. The user approves a change by trying it and saying it looks good, or by running `/ls-editor:disable-review`. Either one means commit.
 
 Never commit what the user hasn't manually tested and approved. Groundwork with nothing visible waits until the next change they test and approve, then is committed along with it, in its own commit when it's a separate logical change.
 

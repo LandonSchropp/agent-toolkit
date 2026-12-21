@@ -12,7 +12,7 @@ SKILLS = {
     plugins/ls-agent/skills/delegate
     plugins/ls-browser/skills/browser
     plugins/ls-editor/skills/editor
-    plugins/ls-interactivity/skills/interactive-edit
+    plugins/ls-editor/skills/interactive-edit
     plugins/ls-notes/skills/daily-note
     plugins/ls-notes/skills/note
     plugins/ls-notes/skills/project

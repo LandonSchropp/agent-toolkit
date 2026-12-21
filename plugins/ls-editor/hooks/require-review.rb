@@ -10,7 +10,7 @@ require "json"
 require "open3"
 require "shellwords"
 
-DATABASE = File.join(ENV["XDG_STATE_HOME"] || File.join(ENV.fetch("HOME"), ".local", "state"), "agent-toolkit", "ls-interactivity", "reviews.db")
+DATABASE = File.join(ENV["XDG_STATE_HOME"] || File.join(ENV.fetch("HOME"), ".local", "state"), "agent-toolkit", "ls-editor", "reviews.db")
 
 # Checks whether the review requirement is suspended for this herdr workspace. The disable-review
 # skill records a disable time, and the requirement stays suspended for an hour after it.
@@ -177,4 +177,4 @@ exit 0 if head.empty?
 checkout = `git -C #{working_directory.shellescape} rev-parse --show-toplevel 2>/dev/null`.strip
 exit 0 if reviewed?(checkout, head)
 
-deny("The user has not reviewed these changes. Invoke the ls-interactivity:interactive-review skill, present the changes to the user, and only commit once the user signs off.")
+deny("The user has not reviewed these changes. Invoke the ls-editor:interactive-review skill, present the changes to the user, and only commit once the user signs off.")

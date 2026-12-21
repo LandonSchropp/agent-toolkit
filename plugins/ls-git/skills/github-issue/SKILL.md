@@ -52,11 +52,11 @@ When the user mentions or provides screenshots, copy each one next to the draft 
 
 ## Get Approval
 
-Write the draft to a scratch file, plus an empty file to diff it against. Use the `ls-interactivity:interactive-review` skill in `diff <empty file> <draft>` mode.
+Write the draft to a scratch file, plus an empty file to diff it against. Use the `ls-editor:interactive-review` skill in `diff <empty file> <draft>` mode.
 
 When the user approves, create the issue, first making any small fixes their comments ask for. When they deny, revise the draft using their comments and review it again.
 
-Submit the issue only after the user explicitly approves the draft. A review that closes without an approval hasn't approved anything, so reopen it as the `ls-interactivity:interactive-review` skill describes.
+Submit the issue only after the user explicitly approves the draft. A review that closes without an approval hasn't approved anything, so reopen it as the `ls-editor:interactive-review` skill describes.
 
 ## Create It
 

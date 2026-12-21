@@ -3,7 +3,7 @@
 set -euo pipefail
 
 # SQLite database of approved checkouts.
-DATABASE="${XDG_STATE_HOME:-$HOME/.local/state}/agent-toolkit/ls-interactivity/reviews.db"
+DATABASE="${XDG_STATE_HOME:-$HOME/.local/state}/agent-toolkit/ls-editor/reviews.db"
 
 function print_help() {
   echo "Usage: record-approval.sh --directory <path>"

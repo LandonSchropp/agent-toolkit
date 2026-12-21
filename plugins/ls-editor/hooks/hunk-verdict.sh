@@ -91,7 +91,7 @@ label="$(herdr tab get "$tab" 2>/dev/null | jq --raw-output '.result.tab.label /
 if [[ "$decision" == "review-closed" ]]; then
   echo "Hunk review closed in ${label:-$tab}. Closing is not an approval." >&2
   echo "Unless you already received review-approved for this review, reopen it now." >&2
-  echo "The ls-interactivity:interactive-review skill's Reopening a Closed Review section describes how." >&2
+  echo "The ls-editor:interactive-review skill's Reopening a Closed Review section describes how." >&2
   exit 2
 fi
 

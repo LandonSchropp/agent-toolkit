@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-DATABASE="${XDG_STATE_HOME:-$HOME/.local/state}/agent-toolkit/ls-interactivity/reviews.db"
+DATABASE="${XDG_STATE_HOME:-$HOME/.local/state}/agent-toolkit/ls-editor/reviews.db"
 
 # Nothing to disable until a review has been recorded.
 if [[ ! -f "$DATABASE" ]]; then

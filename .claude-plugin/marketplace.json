@@ -28,14 +28,9 @@
       "description": "Ruby skills"
     },
     {
-      "name": "ls-interactivity",
-      "source": "./plugins/ls-interactivity",
-      "description": "Skills that let the user interact with the agent in a more user-friendly, intuitive way"
-    },
-    {
       "name": "ls-editor",
       "source": "./plugins/ls-editor",
-      "description": "Editor skills"
+      "description": "Editor and code review skills"
     },
     {
       "name": "ls-code",
