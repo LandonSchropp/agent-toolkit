@@ -12,10 +12,9 @@ require "shellwords"
 
 DATABASE = File.join(ENV["XDG_STATE_HOME"] || File.join(ENV.fetch("HOME"), ".local", "state"), "agent-toolkit", "ls-editor", "reviews.db")
 
-# Checks whether the review requirement is suspended for this herdr workspace. The disable-review
-# skill records a disable time, and the requirement stays suspended for an hour after it.
+# Checks whether the review requirement is suspended for this herdr workspace.
 #
-# @return [Boolean] True when the workspace disabled the review requirement within the last hour.
+# @return [Boolean] True when the workspace has a suspension that hasn't expired.
 def review_disabled?
   return false unless File.exist?(DATABASE)
 
@@ -23,9 +22,9 @@ def review_disabled?
   return false unless workspace_id && !workspace_id.empty?
 
   query = <<~SQL
-    SELECT 1 FROM overrides
+    SELECT 1 FROM disabled_reviews
     WHERE workspace = '#{workspace_id}'
-      AND disabled_at > strftime('%s', 'now') - 3600
+      AND expires_at > strftime('%s', 'now')
     LIMIT 1;
   SQL
   !`sqlite3 #{DATABASE.shellescape} #{query.shellescape} 2>/dev/null`.strip.empty?

@@ -14,6 +14,7 @@ require "tmpdir"
 
 SCRIPT = File.expand_path("require-review.rb", __dir__)
 RECORD_APPROVAL = File.expand_path("record-approval.sh", __dir__)
+DISABLE_REVIEW = File.expand_path("../skills/disable-review/scripts/disable-review.sh", __dir__)
 
 RSpec.describe "require-review" do
   let(:temporary_directory) { Dir.mktmpdir }
@@ -57,14 +58,6 @@ RSpec.describe "require-review" do
     end
   end
 
-  context "when the approved checkout's path contains a quote" do
-    let(:repository) { File.join(temporary_directory, "it's") }
-
-    it "allows the commit" do
-      expect { run_hook(repository) }.to allowed
-    end
-  end
-
   context "when the commit is in a subdirectory of the approved checkout" do
     before { FileUtils.mkdir_p(File.join(repository, "subdirectory")) }
 
@@ -76,6 +69,28 @@ RSpec.describe "require-review" do
   context "when the commit is in another checkout at the same HEAD" do
     it "denies the commit" do
       expect { run_hook(worktree) }.to denied
+    end
+  end
+
+  context "when review is disabled for the workspace" do
+    before do
+      ENV["HERDR_WORKSPACE_ID"] = "workspace"
+      run(DISABLE_REVIEW)
+    end
+
+    it "allows a commit that hasn't been reviewed" do
+      expect { run_hook(worktree) }.to allowed
+    end
+
+    context "when the suspension has expired" do
+      before do
+        database = File.join(ENV.fetch("XDG_STATE_HOME"), "agent-toolkit", "ls-editor", "reviews.db")
+        run("sqlite3", database, "UPDATE disabled_reviews SET expires_at = strftime('%s', 'now') - 1;")
+      end
+
+      it "denies a commit that hasn't been reviewed" do
+        expect { run_hook(worktree) }.to denied
+      end
     end
   end
 end

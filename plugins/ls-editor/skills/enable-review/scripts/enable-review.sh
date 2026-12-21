@@ -21,6 +21,6 @@ if [[ -z "${HERDR_WORKSPACE_ID:-}" ]]; then
 fi
 
 sqlite3 "$DATABASE" <<SQL
-DELETE FROM overrides
+DELETE FROM disabled_reviews
 WHERE workspace = '$HERDR_WORKSPACE_ID';
 SQL

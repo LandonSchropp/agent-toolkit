@@ -72,9 +72,9 @@ sqlite3 "$DATABASE" "
     PRIMARY KEY (checkout, head)
   );
 
-  CREATE TABLE IF NOT EXISTS overrides (
-    workspace   TEXT PRIMARY KEY NOT NULL,
-    disabled_at INTEGER NOT NULL
+  CREATE TABLE IF NOT EXISTS disabled_reviews (
+    workspace  TEXT PRIMARY KEY NOT NULL,
+    expires_at INTEGER NOT NULL
   );
 
   INSERT OR IGNORE INTO approvals (checkout, head) VALUES ('$checkout', '$head');
