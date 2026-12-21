@@ -3,18 +3,16 @@
 set -euo pipefail
 
 function print_help() {
-  echo "Usage: interactive-command.sh --command '<command>' --name <name>"
+  echo "Usage: run-command.sh --command '<command>' --name <name>"
   echo
   echo "Opens '<command>' in a new herdr tab named <name>, in the calling pane's"
   echo "workspace, then blocks until the tab closes. The command runs as the tab's"
   echo "only process, so the tab closes as soon as it exits, and the command"
-  echo "persists its own result. The tab opens in the background, so it never"
-  echo "pulls the user away from what they're doing. Must run inside herdr."
+  echo "persists its own result. The tab opens in the background. Must run inside"
+  echo "herdr."
   echo
   echo "Exits with <command>'s own exit code once the tab closes, or 1 if the tab"
-  echo "is closed before <command> finishes. Callers that don't care about this"
-  echo "should ignore it explicitly (e.g. 'wait \"\$command_pid\" || true') rather"
-  echo "than let 'set -e' abort on an exit code they don't need."
+  echo "is closed before <command> finishes."
   echo
   echo "Options:"
   echo
@@ -72,7 +70,7 @@ fi
 name=$(printf '%s' "$name" | tr '[:upper:] _' '[:lower:]-')
 
 if [[ -z "${HERDR_PANE_ID:-}" ]]; then
-  echo "Error: interactive-command.sh must run inside herdr, but \$HERDR_PANE_ID is not set." >&2
+  echo "Error: run-command.sh must run inside herdr, but \$HERDR_PANE_ID is not set." >&2
   exit 1
 fi
 

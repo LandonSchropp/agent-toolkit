@@ -11,7 +11,7 @@ SKILLS = {
   File.expand_path("~/Development/agent-toolkit") => %w[
     plugins/ls-agent/skills/delegate
     plugins/ls-browser/skills/browser
-    plugins/ls-interactivity/skills/interactive-command
+    plugins/ls-editor/skills/editor
     plugins/ls-interactivity/skills/interactive-edit
     plugins/ls-notes/skills/daily-note
     plugins/ls-notes/skills/note

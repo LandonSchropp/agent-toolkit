@@ -22,7 +22,7 @@ When asked to edit a skill in this repository, always edit the skill under `plug
 
 ### Interactive Command Workflow
 
-Some skills need to hand control to the user in a separate window and block until they're done, such as opening Neovim to edit a file. That building block lives in `plugins/ls-interactivity`: `ls-interactivity:interactive-command` opens the given command in a new herdr tab and waits for it to close, and `ls-interactivity:interactive-edit` builds on it. `ls-interactivity:interactive-review` instead opens Hunk and returns immediately; decisions from the [`hunk-verdict`](https://github.com/LandonSchropp/hunk-verdict) extension arrive through the plugin's `hunk-verdict` hook.
+Some skills need to hand control to the user in a separate window and block until they're done, such as opening Neovim to edit a file. That building block is `ls-editor:editor`'s `run-command.sh`, which opens the given command in a new tab and waits for it to close. `ls-interactivity:interactive-edit` builds on it. `ls-interactivity:interactive-review` instead opens Hunk and returns immediately; decisions from the [`hunk-verdict`](https://github.com/LandonSchropp/hunk-verdict) extension arrive through the plugin's `hunk-verdict` hook.
 
 ## Claude.ai Skills
 
