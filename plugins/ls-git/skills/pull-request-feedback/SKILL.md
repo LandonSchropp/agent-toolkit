@@ -46,7 +46,7 @@ Format it like `✅ 2 approved · ❌ 1 changes requested · 💬 9 comments`: �
 
 The walk covers every comment that arrives while this skill is in effect, including feedback reported later by a monitor such as the `ls-git:babysit` skill's pull request monitor. Add those comments to the walk rather than handling them free-form. There's no need to re-invoke the skill, unless a compaction dropped it.
 
-Each comment is decided with the user when the walk reaches it. Never decide or batch comments ahead of time, and never fold them into a plan, including one from `ls-agent:plan`.
+Decide each comment when the walk reaches it: with the user, or by yourself while the `ls-editor:hands-off` skill is running and hasn't switched to hands-on. Never decide or batch comments ahead of time, and never fold them into a plan, including one from `ls-agent:plan`.
 
 For each comment, in order:
 
@@ -69,8 +69,8 @@ For each comment, in order:
 
    Keep the recommendation and proposed change short, and leave out how it affects pull requests higher in the stack.
 
-2. Discuss what to do about it and make any needed changes. Changes follow the normal commit-and-review flow already in effect for this session.
-3. Draft a reply for the user to approve or edit, or ask whether to react or move on:
+2. Decide what to do about it, discussing it with the user unless hands-off is running, and make any needed changes. Changes follow the normal commit-and-review flow already in effect for this session.
+3. Draft a reply for the user to approve or edit, or ask whether to react or move on. While hands-off is running, choose the reply, reaction or move-on yourself and post it without asking:
    - **Reply has any text in it** (even alongside an emoji): post it as a reply, not a reaction. If it refers to a code change, push that change first.
      - Review comment: `gh api "repos/$REPO/pulls/$NUMBER/comments/<id>/replies" -f body="..."`
      - General comment: `gh pr comment "$NUMBER" --body "..."`
@@ -118,7 +118,7 @@ For each comment, in order:
 1. `git push`.
 2. Check CI with `gh pr checks "$NUMBER"`. Before fixing a failing check, make sure it isn't a cancelled run with a passing sibling on the same commit.
 3. Re-request review only from reviewers whose latest review state (from the Summary step) isn't `APPROVED`: `gh pr edit "$NUMBER" --add-reviewer <login>`.
-4. Find the Slack thread where this pull request was posted for review: search for the pull request's URL with the `slack:slack-search` skill. If found, offer to post a reply there — using the `slack:slack-messaging` skill's conventions — letting the reviewer know it's ready for re-review. If no thread turns up, say so and move on.
+4. Unless hands-off is running, find the Slack thread where this pull request was posted for review: search for the pull request's URL with the `slack:slack-search` skill. If found, offer to post a reply there — using the `slack:slack-messaging` skill's conventions — letting the reviewer know it's ready for re-review. If no thread turns up, say so and move on.
 
 ## Rationalizations
 
@@ -134,7 +134,7 @@ For each comment, in order:
 | "The bot's comment should be quoted verbatim too"         | Raw HTML and dense text are unreadable. Reformat it so it reads cleanly.          |
 | "Reformatting the bot's comment means I can trim it"      | Change only the layout. Keep every point the bot made, in its own words.          |
 | "General comments can be replied to like review comments" | GitHub has no reply endpoint for general comments — post a new comment instead.   |
-| "I'll decide them all up front and put them in the plan"  | Each comment is decided with the user when the walk reaches it.                   |
+| "I'll decide them all up front and put them in the plan"  | Each comment is decided when the walk reaches it.                                 |
 | "I'll describe the pull request first"                    | The summary line is the first thing the user sees for each pull request.          |
 | "This rebase conflict is a detour from the walk"          | Fix it through the commit-and-review flow, then resume the walk.                  |
 | "I replied to the bot, so the thread is done"             | Resolve its thread too, or it stays open as unanswered feedback.                  |
