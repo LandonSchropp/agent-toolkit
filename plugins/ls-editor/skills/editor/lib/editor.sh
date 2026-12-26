@@ -141,17 +141,33 @@ function editor_open_workspace() {
   echo "$workspace"
 }
 
-# Closes the agent's workspace, removing its worktree first when it owns one.
-function editor_close_workspace() {
-  local workspace_json
+# Prints the path of the linked Git worktree the agent's workspace is open on, or nothing when it
+# isn't on one.
+function editor_worktree() {
+  local response
 
-  workspace_json="$(herdr workspace get "$(editor_workspace)")"
-
-  if jq --exit-status '.result.workspace.worktree.is_linked_worktree == true' <<<"$workspace_json" >/dev/null; then
-    herdr worktree remove --workspace "$(editor_workspace)"
-  else
-    herdr workspace close "$(editor_workspace)"
+  if ! response="$(herdr worktree list --workspace "$(editor_workspace)" 2>&1)"; then
+    [[ "$response" == *'"not_git_worktree"'* ]] && return
+    echo "$response" >&2
+    return 1
   fi
+
+  jq --raw-output --arg workspace "$(editor_workspace)" \
+    '.result.worktrees[] | select(.open_workspace_id == $workspace and .is_linked_worktree) | .path' <<<"$response"
+}
+
+# Closes the agent's workspace, removing its linked worktree first when it's on one. Fails without
+# closing the workspace when the worktree is dirty.
+function editor_close_workspace() {
+  local worktree
+
+  worktree="$(editor_worktree)" || return 1
+
+  if [[ -n "$worktree" ]]; then
+    git -C "$worktree" worktree remove "$worktree" || return 1
+  fi
+
+  herdr workspace close "$(editor_workspace)"
 }
 
 # Opens <page>, a local file or web address, in a background browser tab, or reloads the tab showing
