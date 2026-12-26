@@ -2,6 +2,8 @@
 
 set -euo pipefail
 
+source "$(dirname "$0")/../lib/editor.sh"
+
 function print_help() {
   echo "Usage: open-page.sh --page <path-or-url>"
   echo
@@ -42,4 +44,4 @@ if [[ -z "$page" ]]; then
   exit 1
 fi
 
-/Applications/Sheprd.app/Contents/MacOS/sheprd browser open "$page"
+editor_open_page "$page"

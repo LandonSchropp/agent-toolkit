@@ -62,3 +62,45 @@ function editor_find_tabs() {
   herdr tab list --workspace "$(editor_workspace)" |
     jq --raw-output --arg label "$1" '.result.tabs[] | select(.label == $label) | .tab_id'
 }
+
+# Prints one JSON object per open workspace, with its ID, label and project, and the Claude Code
+# session ID and working directory of each agent in it. Works outside a workspace.
+function editor_list_workspaces() {
+  local agents
+
+  agents="$(
+    herdr agent list |
+      jq --compact-output '[.result.agents[] | select(.agent == "claude") |
+        {workspace: .workspace_id, session: .agent_session.value, path: .cwd}]'
+  )"
+
+  herdr workspace list | jq --raw-output '.result.workspaces[].workspace_id' |
+    while read -r workspace; do
+      herdr workspace get "$workspace" |
+        jq --compact-output --argjson agents "$agents" '.result.workspace | {
+          workspace: .workspace_id,
+          label,
+          project: .tokens.project,
+          agents: [.workspace_id as $id | $agents[] | select(.workspace == $id) | {session, path}]
+        }'
+    done
+}
+
+# Closes the agent's workspace, removing its worktree first when it owns one.
+function editor_close_workspace() {
+  local workspace_json
+
+  workspace_json="$(herdr workspace get "$(editor_workspace)")"
+
+  if jq --exit-status '.result.workspace.worktree.is_linked_worktree == true' <<<"$workspace_json" >/dev/null; then
+    herdr worktree remove --workspace "$(editor_workspace)"
+  else
+    herdr workspace close "$(editor_workspace)"
+  fi
+}
+
+# Opens <page>, a local file or web address, in a background browser tab, or reloads the tab showing
+# it.
+function editor_open_page() {
+  /Applications/Sheprd.app/Contents/MacOS/sheprd browser open "$1"
+}

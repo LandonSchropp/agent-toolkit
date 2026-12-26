@@ -2,6 +2,8 @@
 
 set -euo pipefail
 
+source "$(dirname "$0")/../lib/editor.sh"
+
 function print_help() {
   echo "Usage: list-workspaces.sh"
   echo
@@ -28,19 +30,4 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-agents="$(
-  herdr agent list |
-    jq --compact-output '[.result.agents[] | select(.agent == "claude") |
-      {workspace: .workspace_id, session: .agent_session.value, path: .cwd}]'
-)"
-
-herdr workspace list | jq --raw-output '.result.workspaces[].workspace_id' |
-  while read -r workspace; do
-    herdr workspace get "$workspace" |
-      jq --compact-output --argjson agents "$agents" '.result.workspace | {
-        workspace: .workspace_id,
-        label,
-        project: .tokens.project,
-        agents: [.workspace_id as $id | $agents[] | select(.workspace == $id) | {session, path}]
-      }'
-  done
+editor_list_workspaces
