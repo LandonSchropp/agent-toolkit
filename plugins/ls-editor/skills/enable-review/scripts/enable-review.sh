@@ -2,7 +2,11 @@
 
 set -euo pipefail
 
+source "$(dirname "$0")/../../editor/lib/editor.sh"
+
 DATABASE="${XDG_STATE_HOME:-$HOME/.local/state}/agent-toolkit/ls-editor/reviews.db"
+
+editor_require_workspace
 
 # No database means nothing was ever disabled, so review is already required.
 if [[ ! -f "$DATABASE" ]]; then
@@ -10,17 +14,7 @@ if [[ ! -f "$DATABASE" ]]; then
   exit 0
 fi
 
-if [[ -z "${HERDR_ENV:-}" ]]; then
-  echo "Error: This command can only be run within herdr." >&2
-  exit 1
-fi
-
-if [[ -z "${HERDR_WORKSPACE_ID:-}" ]]; then
-  echo "Error: Not inside a herdr workspace." >&2
-  exit 1
-fi
-
 sqlite3 "$DATABASE" <<SQL
 DELETE FROM disabled_reviews
-WHERE workspace = '$HERDR_WORKSPACE_ID';
+WHERE workspace = '$(editor_workspace)';
 SQL

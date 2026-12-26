@@ -2,6 +2,8 @@
 
 set -euo pipefail
 
+source "$(dirname "$0")/../../editor/lib/editor.sh"
+
 DATABASE="${XDG_STATE_HOME:-$HOME/.local/state}/agent-toolkit/ls-editor/reviews.db"
 
 function print_help() {
@@ -29,10 +31,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-if [[ -z "${HERDR_WORKSPACE_ID:-}" ]]; then
-  echo "Error: Not inside a herdr workspace." >&2
-  exit 1
-fi
+editor_require_workspace
 
 # No database means review was never lifted, so it's already required.
 if [[ ! -f "$DATABASE" ]]; then
@@ -41,5 +40,5 @@ fi
 
 sqlite3 "$DATABASE" <<SQL
 DELETE FROM disabled_reviews
-WHERE workspace = '$HERDR_WORKSPACE_ID';
+WHERE workspace = '$(editor_workspace)';
 SQL

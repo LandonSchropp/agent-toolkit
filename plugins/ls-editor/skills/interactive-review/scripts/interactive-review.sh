@@ -2,6 +2,8 @@
 
 set -euo pipefail
 
+source "$(dirname "$0")/../../editor/lib/editor.sh"
+
 function print_help() {
   echo "Usage: interactive-review.sh <mode> [<arguments>] [--directory <path>] [--name <name>]"
   echo
@@ -79,7 +81,7 @@ function prepare_diff() {
 
   before="$(realpath "$1")"
   after="$(realpath "$2")"
-  repository="$(realpath "${TMPDIR:-/tmp}")/agent-toolkit/review-$HERDR_WORKSPACE_ID-$name"
+  repository="$(realpath "${TMPDIR:-/tmp}")/agent-toolkit/review-$(editor_workspace)-$name"
 
   [[ -n "$(review_tab)" ]] || rm -rf "$repository"
   mkdir -p "$repository"
@@ -146,10 +148,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-if [[ -z "${HERDR_ENV:-}" ]]; then
-  echo "Error: This command can only be run within herdr." >&2
-  exit 1
-fi
+editor_require_workspace
 
 if [[ -z "${CLAUDE_CODE_SESSION_ID:-}" ]]; then
   echo "Error: This command can only be run by Claude Code." >&2
@@ -161,7 +160,7 @@ name=$(printf '%s' "$name" | tr '[:upper:] _' '[:lower:]-')
 
 # The session, tab, Hunk subcommand, directory and Hunk process ID of this workspace's review named
 # $name.
-state="${TMPDIR:-/tmp}/agent-toolkit/hunk-verdict/reviews/$HERDR_WORKSPACE_ID-$name"
+state="${TMPDIR:-/tmp}/agent-toolkit/hunk-verdict/reviews/$(editor_workspace)-$name"
 
 mode="${positionals[0]:-}"
 

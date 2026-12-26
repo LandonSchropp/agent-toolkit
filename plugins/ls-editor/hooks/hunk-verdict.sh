@@ -9,9 +9,11 @@ set -euo pipefail
 # approval for the commit hook. On any approval, it hands the agent the review's comments and closes
 # the review tab.
 
+source "$(dirname "$0")/../skills/editor/lib/editor.sh"
+
 session="$(jq --raw-output '.session_id')"
 
-[[ -n "${HERDR_WORKSPACE_ID:-}" ]] || exit 0
+[[ -n "$(editor_workspace)" ]] || exit 0
 
 # The session ID, tab, Hunk subcommand and repository of each Hunk review that this Claude session
 # opened in this workspace.
@@ -21,7 +23,7 @@ function find_reviews() {
   sessions="$(hunk session list --json | jq --compact-output '[.sessions[] | {sessionId, pid, repository: .repoRoot}]')"
   [[ "$sessions" != "[]" ]] || return 0
 
-  for state in "${TMPDIR:-/tmp}/agent-toolkit/hunk-verdict/reviews/$HERDR_WORKSPACE_ID-"*/; do
+  for state in "${TMPDIR:-/tmp}/agent-toolkit/hunk-verdict/reviews/$(editor_workspace)-"*/; do
     [[ "$(cat "$state/session" 2>/dev/null)" == "$session" ]] || continue
     pid="$(cat "$state/pid" 2>/dev/null)" || continue
 

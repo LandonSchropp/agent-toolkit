@@ -2,17 +2,11 @@
 
 set -euo pipefail
 
+source "$(dirname "$0")/../../editor/lib/editor.sh"
+
 DATABASE="${XDG_STATE_HOME:-$HOME/.local/state}/agent-toolkit/ls-editor/reviews.db"
 
-if [[ -z "${HERDR_ENV:-}" ]]; then
-  echo "Error: This command can only be run within herdr." >&2
-  exit 1
-fi
-
-if [[ -z "${HERDR_WORKSPACE_ID:-}" ]]; then
-  echo "Error: Not inside a herdr workspace." >&2
-  exit 1
-fi
+editor_require_workspace
 
 mkdir -p "$(dirname "$DATABASE")"
 
@@ -25,6 +19,6 @@ CREATE TABLE IF NOT EXISTS disabled_reviews (
 );
 
 INSERT INTO disabled_reviews (workspace, expires_at)
-VALUES ('$HERDR_WORKSPACE_ID', strftime('%s', 'now') + 3600)
+VALUES ('$(editor_workspace)', strftime('%s', 'now') + 3600)
 ON CONFLICT (workspace) DO UPDATE SET expires_at = excluded.expires_at;
 SQL
