@@ -47,7 +47,7 @@ Before invoking the script, run `git status`, and pick the mode from what it rep
 
 ## Closing the Review
 
-When the hook's approval message says it couldn't read the comments or close the tab, read the comments yourself, then close the tab with the `herdr tab close` command from that message. A review left open carries its comments into the next review. The tab has no script of its own to stop.
+When the hook's approval message says it couldn't read the comments or close the tab, read the comments yourself, then close the tab with the `ls-editor:editor` skill's `close-tab.sh`, passing the label from that message. A review left open carries its comments into the next review. The tab has no script of its own to stop.
 
 Close the tab yourself rather than asking the user to.
 

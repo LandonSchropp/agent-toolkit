@@ -102,10 +102,10 @@ if [[ "$decision" == "review-approved" ]]; then
     echo "$comments" >&2
 
     editor_close_tab "$tab" && echo "The hook closed the review tab." >&2 ||
-      echo "Closing the review tab failed. Close it now with \`herdr tab close $tab\`." >&2
+      echo "Closing the review tab failed. Close it now with the ls-editor:editor skill's \`close-tab.sh --label ${label:-$tab}\`." >&2
   else
     echo "Reading the review's comments failed." >&2
-    echo "Read the user's comments, then close the review tab now with \`herdr tab close $tab\`." >&2
+    echo "Read the user's comments, then close the review tab now with the ls-editor:editor skill's \`close-tab.sh --label ${label:-$tab}\`." >&2
   fi
 fi
 

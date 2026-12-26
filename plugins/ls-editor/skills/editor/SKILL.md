@@ -24,11 +24,10 @@ The script closes its own tab when it's stopped, so stop the script rather than 
 
 Stop it by task ID, never by process search. `pkill -f`, `killall` and `ps | grep | xargs kill` match every workspace and session on the machine, so they kill other sessions' tabs and the user's editors too. A filter that looks scoped, like `grep "name review"`, is the worst, because that label is identical in every workspace.
 
-A tab left over from an earlier session has no task ID. Close that one by tab ID, scoped to this workspace, since labels aren't unique across workspaces:
+A tab left over from an earlier session has no task ID. Close that one by the label it shows:
 
 ```bash
-tab_id=$(herdr tab list --workspace "$HERDR_WORKSPACE_ID" | jq -r --arg label "<label>" '.result.tabs[] | select(.label == $label) | .tab_id')
-[[ -n "$tab_id" ]] && herdr tab close "$tab_id"
+scripts/close-tab.sh --label <label>
 ```
 
 ## Listing Workspaces

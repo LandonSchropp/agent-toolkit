@@ -56,3 +56,9 @@ function editor_return_focus() {
     herdr tab focus "$HERDR_TAB_ID" >/dev/null
   fi
 }
+
+# Prints the ID of each tab labeled <label> in the agent's workspace.
+function editor_find_tabs() {
+  herdr tab list --workspace "$(editor_workspace)" |
+    jq --raw-output --arg label "$1" '.result.tabs[] | select(.label == $label) | .tab_id'
+}
