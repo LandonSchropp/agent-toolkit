@@ -24,6 +24,16 @@ When asked to edit a skill in this repository, always edit the skill under `plug
 
 Some skills need to hand control to the user in a separate window and block until they're done, such as opening Neovim to edit a file. That building block is `ls-editor:editor`'s `run-command.sh`, which opens the given command in a new tab and waits for it to close. `ls-editor:interactive-edit` builds on it. `ls-editor:interactive-review` instead opens Hunk and returns immediately; decisions from the [`hunk-verdict`](https://github.com/LandonSchropp/hunk-verdict) extension arrive through the plugin's `hunk-verdict` hook.
 
+### Editor Library
+
+The scripts and Bash hooks in `ls-editor` control the user's editor through the functions in `plugins/ls-editor/skills/editor/lib/editor.sh`. The editor is currently herdr, with Sheprd on top of it. Put every herdr or Sheprd call the scripts need in that file. It lives inside the `editor` skill because that skill is uploaded to claude.ai without the rest of the plugin.
+
+Supporting another editor also means changing what can't source the library. Run `rg -i 'herdr|sheprd' plugins` to find all of it.
+
+- **The commit hook:** `require-review.rb` reads herdr's environment variables itself. It allows every commit without a review when `HERDR_ENV` isn't set.
+- **Other plugins:** Hooks and monitors in `ls-git` and `ls-agent` can't reach another plugin's files, so they use herdr's variables and the user's own `herdr-*` commands.
+- **Skill instructions:** Some skills tell the agent to run herdr's commands or describe its interface.
+
 ## Claude.ai Skills
 
 Some skills here are also uploaded to claude.ai for Claude Duet. After merging into main and before closing the workspace, invoke the `ls-agent-toolkit:sync-claude-skills` skill with the pre-merge commit SHA.
