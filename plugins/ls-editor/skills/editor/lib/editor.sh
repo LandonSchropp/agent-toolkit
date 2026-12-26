@@ -86,6 +86,61 @@ function editor_list_workspaces() {
     done
 }
 
+# Opens a workspace labeled <label> on the project's worktree for <branch>, creating either when it
+# doesn't exist, waits for its agent to become ready, and prints the workspace's ID.
+#
+# Usage: editor_open_workspace <project> <branch> <label>
+function editor_open_workspace() {
+  local project="$1" branch="$2" label="$3"
+  local timeout_seconds=30 repository second workspace="" pane=""
+
+  repository="$(herdr-project list --json | jq --raw-output --arg name "$project" \
+    'first(.[] | select(.name == $name) | .path) // empty')"
+
+  if [[ -z "$repository" ]]; then
+    echo "Error: The project $project is not configured. Run 'herdr-project list' to see the projects." >&2
+    return 1
+  fi
+
+  herdr-project open --project "$project" --worktree "$branch" --no-focus
+
+  for ((second = 0; second < timeout_seconds; second++)); do
+    workspace="$(herdr worktree list --cwd "$repository" | jq --raw-output --arg branch "$branch" \
+      'first(.result.worktrees[] | select(.branch == $branch) | .open_workspace_id // empty) // empty')"
+
+    if [[ -n "$workspace" ]]; then
+      pane="$(herdr agent list | jq --raw-output --arg id "$workspace" \
+        'first(.result.agents[] | select(.workspace_id == $id) | .pane_id) // empty')"
+
+      [[ -z "$pane" ]] || break
+    fi
+
+    sleep 1
+  done
+
+  if [[ -z "$workspace" ]]; then
+    echo "Error: No workspace opened for $branch in $project within ${timeout_seconds}s." >&2
+    return 1
+  fi
+
+  if [[ -z "$pane" ]]; then
+    echo "Error: Workspace $workspace opened, but no agent started for $branch in $project within ${timeout_seconds}s." >&2
+    return 1
+  fi
+
+  herdr workspace rename "$workspace" "$label" >/dev/null
+
+  if ! herdr agent wait "$pane" --until idle --timeout "$((timeout_seconds * 1000))" >/dev/null; then
+    echo "Error: The agent in pane $pane was not ready within ${timeout_seconds}s." >&2
+    return 1
+  fi
+
+  # Wait for the idle agent to accept prompts.
+  sleep 8
+
+  echo "$workspace"
+}
+
 # Closes the agent's workspace, removing its worktree first when it owns one.
 function editor_close_workspace() {
   local workspace_json
