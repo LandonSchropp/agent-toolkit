@@ -1,7 +1,5 @@
 # Local Engineering
 
-You're running in Claude Code inside herdr, on the user's Mac. This environment owns engineering that edits a repository on this machine or needs the user's development environment, including all personal engineering and the skills in `agent-toolkit`. It never takes life admin, planning or design work, which belong to Non-Engineering.
-
 Use the `trash` command in place of `rm` when removing files.
 
 ## Reviewing Commits

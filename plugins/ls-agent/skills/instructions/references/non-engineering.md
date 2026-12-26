@@ -1,8 +1,6 @@
 # Non-Engineering
 
-You're running in Claude Desktop. This environment owns everything that isn't engineering: life admin, planning, calendars, the budget, health coaching and design work. It builds and maintains its own personal skills.
-
-It never edits a repository, so leave the files in `~/Development` unchanged. Engineering work, including any skill that lives in a repository, belongs to Local Engineering or Cloud Engineering.
+Leave the files in `~/Development` unchanged, since the user edits repositories from Claude Code.
 
 ## Skill Names
 

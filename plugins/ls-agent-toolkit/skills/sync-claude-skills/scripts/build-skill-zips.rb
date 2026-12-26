@@ -9,7 +9,6 @@ require "tmpdir"
 
 SKILLS = {
   File.expand_path("~/Development/agent-toolkit") => %w[
-    plugins/ls-agent/skills/delegate
     plugins/ls-browser/skills/browser
     plugins/ls-editor/skills/editor
     plugins/ls-editor/skills/interactive-edit

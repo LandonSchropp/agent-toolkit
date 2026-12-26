@@ -1,25 +1,23 @@
 ---
 name: delegate
-description: Use when work belongs somewhere other than this session (a different repository, another environment, or a visual design tool), or before creating or changing a skill, to decide where it lives.
+description: Use when work belongs in a different session, such as a task in another repository or one that needs its own worktree. Also use before creating or changing a skill, to decide which repository it lives in.
 ---
 
 # Delegate
 
-Hand a task to the environment best placed to do it. Choose the environment first; it decides everything else.
+Hand a task to another Claude Code session, running inside herdr on the user's Mac.
 
-## Choosing the Environment
+## Choosing the Target
 
-Answer these in order and stop at the first that decides it:
+Pick the project the task belongs to. When that isn't clear, ask the user.
 
-1. **Is it engineering?** If not, it goes to [Non-Engineering](references/non-engineering.md). Visual design is Non-Engineering work done in [Claude Design](references/claude-design.md).
-2. **Is it personal engineering?** It goes to [Local Engineering](references/local-engineering.md), since Cloud Engineering only takes work. `is-work-computer` tells you which machine you're on.
-3. **Can success be verified without the user's judgment?** If so, and it doesn't need the user's Mac, it goes to [Cloud Engineering](references/cloud-engineering.md). If it needs the Mac, the development environment, or the user's judgment as it goes (naming, UX, architecture designed in real time), it goes to [Local Engineering](references/local-engineering.md).
+Default to a fresh worktree so the work lands on its own branch. Use the `ls-editor:open-workspace` skill, which returns the workspace ID.
 
-Route by the task, never by where this session happens to be running. Your own environment changes how you reach a target, never which target gets the task. When the questions don't settle it, ask the user.
+Send to an already-running agent only when the user asks, or when the task needs that session's state. Find its workspace with the `ls-editor:editor` skill's `list-workspaces.sh`, matching an agent's `path`: the project path for its main checkout, or `~/.herdr/worktrees/<project>/` for a worktree, whose last segment is the branch name slugified. When the task names the workspace by its project, match its `project` instead. Look the workspace up each time, since workspace IDs change. The script works from any terminal on the Mac, inside herdr or not.
 
 ## Skills
 
-A skill that lives in a repository goes to Local Engineering: the one it is already in, or else `personal-agent-toolkit` when it's about managing the user's personal life or shouldn't be in a public repository, `agent-toolkit` when it's the user's own engineering tooling, and `babylist/claude-plugins` when it's for work. Non-Engineering's own skills are built and maintained there rather than delegated.
+A skill goes to the repository it is already in. A new one goes to `personal-agent-toolkit` when it's about managing the user's personal life or shouldn't be in a public repository, `agent-toolkit` when it's the user's own engineering tooling, and `babylist/claude-plugins` when it's for work.
 
 ## Writing the Prompt
 
@@ -29,22 +27,39 @@ The receiving agent has none of this conversation, and nothing it replies reache
 - What already happened that the agent needs to know, and where: repository, files, commits.
 - What you have and have not already changed yourself, so it doesn't redo or undo work.
 
-Pass the task through as the user gave it. Don't reinterpret it, improve it, or decide it needs less than it asks for. Each environment's reference adds what its own prompts need on top of this.
+Pass the task through as the user gave it. Don't reinterpret it, improve it, or decide it needs less than it asks for.
+
+Then tell the agent:
+
+- That the user did not read the prompt and that it should proceed on its best judgment, or it stalls waiting on an answer. Leave this out of a prompt the user carries over, since they will have read it.
+- To follow its own repository's conventions and review process rather than anything inferred from your prompt.
+- To run `ls-agent:plan` before starting on the task, unless the task would fit in a single commit. Skip planning for those and implement directly.
+
+## Sending
+
+Send the prompt with the `SendMessage` tool. It arrives labeled with this session's name, so the receiver knows another agent sent it. Get the receiving session's name from its agent's `session` in that workspace, then confirm `ListAgents` shows it:
+
+```bash
+scripts/session-name.sh --session <id>
+```
+
+The send returns as soon as the message is delivered. A delegated task usually outlasts the turn that sent it, so waiting strands this session for nothing. `notify_when_idle` is for the rare short task whose result decides what you do next.
+
+A session in a different permission mode holds cross-session messages until the user approves them, and they can expire. When the send result or a later `[Cross-session delivery notice]` says the message was held, tell the user to approve it in that workspace.
+
+When `session-name.sh` fails, `ListAgents` doesn't show its name, or the session refuses the message, print the prompt as a fenced code block for the user to carry over instead.
 
 ## Telling the User
 
-Delegation is final. Say what was sent and where, then stop — never tell the user the agent will "report back" or "let you know" when it's done. Nothing it does flows back through this session; the user checks its progress by watching its own workspace or session directly.
+Delegation is final. Say what was sent and where, then stop — never tell the user the agent will "report back" or "let you know" when it's done. Nothing it does flows back through this session; the user checks its progress by watching its workspace directly.
 
 ## Rationalizations
 
 | Thought                                        | Reality                                                                           |
 | ---------------------------------------------- | --------------------------------------------------------------------------------- |
 | "It's a two-line change, I'll just do it here" | Then it lands without the target's conventions. Delegate it.                      |
-| "It's research, so it needs a workspace"       | It edits no repository, so it is Non-Engineering work, not a checkout.            |
 | "I'll wait for the agent's turn to finish"     | The turn is the agent's, and its reply is the user's. Send it and move on.        |
-| "I'll run the `design` skill instead"          | It is the smaller preview. Claude Design work goes to claude.ai/design.           |
 | "I'll reference what we just did"              | The receiving agent was not here. Spell it out.                                   |
 | "I'll reuse the running agent, it's faster"    | A fresh worktree keeps the work on its own branch. Reuse only when asked.         |
 | "I'll paste in the Linear issue's description" | Give the URL. The agent reads the issue itself; the issue is the source of truth. |
-| "The skill is only used by Non-Engineering"    | It still lives in a repository, so it goes to Local Engineering.                  |
 | "I'll say it'll report back when it's done"    | Delegation is final. Nothing reaches this session; the user checks the workspace. |
