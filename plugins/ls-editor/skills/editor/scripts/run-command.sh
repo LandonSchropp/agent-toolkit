@@ -2,6 +2,8 @@
 
 set -euo pipefail
 
+source "$(dirname "$0")/../lib/editor.sh"
+
 function print_help() {
   echo "Usage: run-command.sh --command '<command>' --name <name> [--background]"
   echo
@@ -56,10 +58,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-if [[ -z "${HERDR_ENV:-}" ]]; then
-  echo "Error: This command can only be run within herdr." >&2
-  exit 1
-fi
+editor_require_workspace
 
 if [[ -z "$command" ]]; then
   echo "Error: The --command flag is required." >&2
@@ -78,52 +77,23 @@ fi
 # Convert the name to kebab case.
 name=$(printf '%s' "$name" | tr '[:upper:] _' '[:lower:]-')
 
-if [[ -z "${HERDR_PANE_ID:-}" ]]; then
-  echo "Error: run-command.sh must run inside herdr, but \$HERDR_PANE_ID is not set." >&2
-  exit 1
-fi
-
-# A new herdr tab's pane starts in the workspace's default directory, not the
-# one this script was invoked from. Capture the current directory so the command
-# runs where it was invoked, matching the working directory the caller (e.g. a
-# git-aware review) expects.
-current_directory="$PWD"
-
-# Create the tab in the background (--no-focus) in the caller's workspace, and
-# capture its id and root pane's id (to run the command in).
-read -r tab pane < <(
-  herdr tab create --workspace "$HERDR_WORKSPACE_ID" --label "$name" --no-focus |
-    jq -r '.result.tab.tab_id + " " + .result.root_pane.pane_id'
-)
-
 if [[ "$background" == true ]]; then
-  herdr pane run "$pane" "cd $(printf '%q' "$current_directory") && $command; exit" >/dev/null
-  echo "$tab"
+  editor_open_tab "$name" "$PWD" "$command"
   exit 0
 fi
 
-# The command runs in a pane herdr manages asynchronously, so its exit status can't be
-# read back directly (herdr exposes no way to query it). Have the pane's shell write it
-# to a file instead, and default to failure in case the tab closes before that happens.
+# The command's exit code, or 1 if the tab closes first.
 exit_code_file="$(mktemp)"
 echo 1 >"$exit_code_file"
 
-# Close the tab if this script exits before it closes naturally (e.g., when the
-# agent terminates the background process). Callers read this script's stdout as
-# the command's own output, so discard herdr's JSON responses here and below.
-# Trap the termination signals explicitly, not just EXIT: an untrapped SIGTERM
-# kills bash without running the EXIT trap, which would strand the tab open.
-trap 'herdr tab close "$tab" >/dev/null 2>&1 || true' EXIT INT TERM HUP
+# Close the tab when this script stops first.
+tab=""
+trap '[[ -z "$tab" ]] || editor_close_tab "$tab" 2>/dev/null || true' EXIT INT TERM HUP
 
-# Run the command in the tab's pane, in the caller's directory, capturing its exit status to
-# exit_code_file before `exit` terminates the shell and closes the tab, regardless of whether
-# the command succeeded.
-herdr pane run "$pane" "cd $(printf '%q' "$current_directory") && $command; echo \$? > $(printf '%q' "$exit_code_file"); exit" >/dev/null
+tab="$(editor_open_tab "$name" "$PWD" "$command; echo \$? > $(printf '%q' "$exit_code_file")")"
 
-# Block until the tab is gone (the command finished or the user closed it).
-while herdr tab get "$tab" >/dev/null 2>&1; do
+while editor_tab_exists "$tab"; do
   sleep 0.5
 done
 
-# Relay the wrapped command's own exit status as this script's own.
 exit "$(cat -- "$exit_code_file")"

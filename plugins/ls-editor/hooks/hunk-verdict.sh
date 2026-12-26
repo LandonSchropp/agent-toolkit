@@ -80,12 +80,11 @@ while read -r tab review decision <&3 && [[ "$decision" == "done" ]]; do
   ((--remaining > 0)) || exit 0
 done
 
-if [[ "$decision" =~ ^review-(approved|denied)$ ]] &&
-  [[ "$(herdr tab get "$tab" | jq --raw-output '.result.tab.focused')" == "true" ]]; then
-  herdr tab focus "$HERDR_TAB_ID" >/dev/null
+if [[ "$decision" =~ ^review-(approved|denied)$ ]]; then
+  editor_return_focus "$tab"
 fi
 
-label="$(herdr tab get "$tab" 2>/dev/null | jq --raw-output '.result.tab.label // empty' || true)"
+label="$(editor_tab_label "$tab")"
 
 if [[ "$decision" == "review-closed" ]]; then
   echo "Hunk review closed in ${label:-$tab}. Closing is not an approval." >&2
@@ -102,7 +101,7 @@ if [[ "$decision" == "review-approved" ]]; then
     echo "The review's comments:" >&2
     echo "$comments" >&2
 
-    herdr tab close "$tab" >/dev/null && echo "The hook closed the review tab." >&2 ||
+    editor_close_tab "$tab" && echo "The hook closed the review tab." >&2 ||
       echo "Closing the review tab failed. Close it now with \`herdr tab close $tab\`." >&2
   else
     echo "Reading the review's comments failed." >&2
