@@ -87,8 +87,8 @@ function editor_list_workspaces() {
 }
 
 # Opens a workspace labeled <label> on the project's worktree for <branch>, creating either when it
-# doesn't exist, places it under the current dispatcher or beside the current workspace, waits for its
-# agent to become ready, and prints the workspace's ID.
+# doesn't exist, places it beside the current workspace, waits for its agent to become
+# ready, and prints the workspace's ID.
 #
 # Usage: editor_open_workspace <project> <branch> <label>
 function editor_open_workspace() {
@@ -131,13 +131,9 @@ function editor_open_workspace() {
 
   herdr workspace rename "$workspace" "$label" >/dev/null
 
-  # A dispatcher's workspaces go under it, and any other workspace's go beside it. The workspace is
-  # still usable when that fails.
+  # Open it beside the current workspace. It's still usable when that fails.
   parent="$(herdr workspace list | jq --raw-output --arg id "${HERDR_WORKSPACE_ID:-}" \
-    '.result.workspaces[] | select(.workspace_id == $id) | .tokens // {} |
-      if .project == "orchestrate" then empty
-      elif .status == "orchestration" then $id
-      else .parent // empty end')" || true
+    '.result.workspaces[] | select(.workspace_id == $id) | .tokens.parent // empty')" || true
 
   if [[ -n "$parent" && "$parent" != "$workspace" ]]; then
     herdr-group nest --workspace "$workspace" --parent "$parent" >&2 || true
