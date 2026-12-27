@@ -87,7 +87,8 @@ function editor_list_workspaces() {
 }
 
 # Opens a workspace labeled <label> on the project's worktree for <branch>, creating either when it
-# doesn't exist, waits for its agent to become ready, and prints the workspace's ID.
+# doesn't exist, nests it under the current workspace, waits for its agent to become ready, and prints
+# the workspace's ID.
 #
 # Usage: editor_open_workspace <project> <branch> <label>
 function editor_open_workspace() {
@@ -129,6 +130,11 @@ function editor_open_workspace() {
   fi
 
   herdr workspace rename "$workspace" "$label" >/dev/null
+
+  # Nest it under the workspace that opened it. The workspace is still usable when that fails.
+  if [[ -n "${HERDR_WORKSPACE_ID:-}" && "$HERDR_WORKSPACE_ID" != "$workspace" ]]; then
+    herdr-group nest --workspace "$workspace" --parent "$HERDR_WORKSPACE_ID" >&2 || true
+  fi
 
   if ! herdr agent wait "$pane" --until idle --timeout "$((timeout_seconds * 1000))" >/dev/null; then
     echo "Error: The agent in pane $pane was not ready within ${timeout_seconds}s." >&2
