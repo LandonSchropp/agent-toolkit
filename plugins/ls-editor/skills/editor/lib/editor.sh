@@ -87,13 +87,13 @@ function editor_list_workspaces() {
 }
 
 # Opens a workspace labeled <label> on the project's worktree for <branch>, creating either when it
-# doesn't exist, places it beside the current workspace, waits for its agent to become
-# ready, and prints the workspace's ID.
+# doesn't exist, waits for its agent to become ready, and prints the workspace's ID. It goes under
+# the open workspace whose ID or label is <parent>, or at the root when <parent> is "none".
 #
-# Usage: editor_open_workspace <project> <branch> <label>
+# Usage: editor_open_workspace <project> <branch> <label> <parent>
 function editor_open_workspace() {
-  local project="$1" branch="$2" label="$3"
-  local timeout_seconds=30 repository second workspace="" pane="" parent=""
+  local project="$1" branch="$2" label="$3" parent="$4"
+  local timeout_seconds=30 repository second workspace="" pane=""
 
   repository="$(herdr-project list --json | jq --raw-output --arg name "$project" \
     'first(.[] | select(.name == $name) | .path) // empty')"
@@ -103,11 +103,28 @@ function editor_open_workspace() {
     return 1
   fi
 
+  if [[ "$parent" == "none" ]]; then
+    parent=""
+  else
+    parent="$(herdr workspace list | jq --raw-output --arg parent "$parent" \
+      '.result.workspaces[] | select(.workspace_id == $parent or .label == $parent) | .workspace_id')"
+
+    if [[ -z "$parent" || "$parent" == *$'\n'* ]]; then
+      echo "Error: The parent $4 doesn't match exactly one open workspace." >&2
+      return 1
+    fi
+  fi
+
   herdr-project open --project "$project" --worktree "$branch" --no-focus
 
   for ((second = 0; second < timeout_seconds; second++)); do
     workspace="$(herdr worktree list --cwd "$repository" | jq --raw-output --arg branch "$branch" \
       'first(.result.worktrees[] | select(.branch == $branch) | .open_workspace_id // empty) // empty')"
+
+    if [[ -n "$workspace" && -n "$parent" ]]; then
+      herdr-group nest --workspace "$workspace" --parent "$parent" >&2 || true
+      parent=""
+    fi
 
     if [[ -n "$workspace" ]]; then
       pane="$(herdr agent list | jq --raw-output --arg id "$workspace" \
@@ -130,14 +147,6 @@ function editor_open_workspace() {
   fi
 
   herdr workspace rename "$workspace" "$label" >/dev/null
-
-  # Open it beside the current workspace. It's still usable when that fails.
-  parent="$(herdr workspace list | jq --raw-output --arg id "${HERDR_WORKSPACE_ID:-}" \
-    '.result.workspaces[] | select(.workspace_id == $id) | .tokens.parent // empty')" || true
-
-  if [[ -n "$parent" && "$parent" != "$workspace" ]]; then
-    herdr-group nest --workspace "$workspace" --parent "$parent" >&2 || true
-  fi
 
   if ! herdr agent wait "$pane" --until idle --timeout "$((timeout_seconds * 1000))" >/dev/null; then
     echo "Error: The agent in pane $pane was not ready within ${timeout_seconds}s." >&2

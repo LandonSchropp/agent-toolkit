@@ -8,12 +8,26 @@ description: Use when a task needs its own checkout of a project — delegating 
 Opens a project's Git worktree as a herdr workspace and waits until its agent is ready.
 
 ```bash
-scripts/open-workspace.sh --project <name> --branch <branch> --label <label>
+scripts/open-workspace.sh --project <name> --branch <branch> --label <label> --parent <parent>
 ```
 
 It prints the workspace ID, the handle for prompting that agent. The branch does not need to exist. To reopen a closed workspace, run it with that workspace's branch.
 
 Use this script in place of `herdr-project open`. Invoke the `herdr-project` skill for the project names and for the main workspace that opens beside the worktree's. The script returns the worktree's agent, never the main one.
+
+## Placing the Workspace
+
+`--parent` decides where the workspace goes in the sidebar:
+
+- **Under the current workspace:** Pass `"$HERDR_WORKSPACE_ID"` when the work is part of the current workspace's work, such as a task this session is dispatching.
+- **Beside the current workspace:** Pass the current workspace's own parent for any other work, such as a side quest. This prints it, or `none` when the current workspace is at the root:
+
+  ```bash
+  herdr-group list --json | jq --raw-output --arg id "$HERDR_WORKSPACE_ID" '.[] | select(.workspace_id == $id) | .parent // "none"'
+  ```
+
+- **Under another workspace:** Pass its label or ID when the work is part of that workspace's work.
+- **At the root:** Pass `none` when the user asks for it, or when this session isn't in a workspace.
 
 ## Labeling the Workspace
 

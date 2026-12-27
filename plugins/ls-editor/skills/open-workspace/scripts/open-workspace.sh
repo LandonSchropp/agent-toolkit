@@ -7,7 +7,7 @@ source "$(dirname "$0")/../../editor/lib/editor.sh"
 readonly MAX_LABEL_LENGTH=16
 
 function print_help() {
-  echo "Usage: open-workspace.sh --project <name> --branch <branch> --label <label>"
+  echo "Usage: open-workspace.sh --project <name> --branch <branch> --label <label> --parent <parent>"
   echo
   echo "Opens a project's Git worktree as a herdr workspace, labels the workspace, waits for"
   echo "its agent to become ready, and prints the workspace id."
@@ -17,6 +17,8 @@ function print_help() {
   echo "  --project <name>   Project to open, as named by 'herdr-project list'."
   echo "  --branch <branch>  Branch to open or create the worktree on."
   echo "  --label <label>    Workspace label, at most $MAX_LABEL_LENGTH characters."
+  echo "  --parent <parent>  Label or ID of the open workspace to nest it under, or 'none' to open"
+  echo "                     it at the root."
   echo "  --help             Show this help message and exit."
 }
 
@@ -24,6 +26,7 @@ function print_help() {
 project=""
 branch=""
 label=""
+parent=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -41,6 +44,10 @@ while [[ $# -gt 0 ]]; do
     ;;
   --label)
     label="$2"
+    shift 2
+    ;;
+  --parent)
+    parent="$2"
     shift 2
     ;;
   *)
@@ -74,6 +81,13 @@ if [[ -z "$label" ]]; then
   exit 1
 fi
 
+if [[ -z "$parent" ]]; then
+  echo "Error: The --parent flag is required." >&2
+  echo >&2
+  print_help >&2
+  exit 1
+fi
+
 if [[ "${#label}" -gt "$MAX_LABEL_LENGTH" ]]; then
   echo "Error: The label $label is longer than $MAX_LABEL_LENGTH characters." >&2
   echo >&2
@@ -81,4 +95,4 @@ if [[ "${#label}" -gt "$MAX_LABEL_LENGTH" ]]; then
   exit 1
 fi
 
-editor_open_workspace "$project" "$branch" "$label"
+editor_open_workspace "$project" "$branch" "$label" "$parent"

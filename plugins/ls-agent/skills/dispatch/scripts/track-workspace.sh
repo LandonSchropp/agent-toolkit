@@ -6,8 +6,7 @@ function print_help() {
   echo "Usage: track-workspace.sh --session <id> --workspace <id> --label <label>"
   echo
   echo "Registers a herdr workspace with the plugin's dispatch-events hook, which wakes the"
-  echo "session once when the workspace closes, and nests it under the current workspace. Run"
-  echo "start-listening.sh for the session first."
+  echo "session once when the workspace closes. Run start-listening.sh for the session first."
   echo
   echo "Options:"
   echo
@@ -77,8 +76,3 @@ if [[ ! -d "$state" ]]; then
 fi
 
 echo "$workspace $label" >>"$state/workspaces"
-
-# Show it under this one in the sidebar.
-if [[ -n "${HERDR_WORKSPACE_ID:-}" ]]; then
-  herdr-group nest --workspace "$workspace" --parent "$HERDR_WORKSPACE_ID" || true
-fi
