@@ -3,14 +3,14 @@
 set -euo pipefail
 
 # Tells herdr whether this session is watching pull requests between turns, as the workspace's
-# `watching` token: through the `babysit` skill's monitor, or a `/steward` or `/ship` watch.
+# `watching` token: through `herdr-pull-request-status watch`, or a `/steward` or `/ship` watch.
 
 input=$(cat)
 
 [[ -n "${HERDR_WORKSPACE_ID:-}" ]] || exit 0
 
 watching=$(jq --raw-output '
-  any(.background_tasks[]?; .type == "monitor" and .description == "Pull request status changes")
+  any(.background_tasks[]?; .command // "" | contains("herdr-pull-request-status watch"))
   or any(.session_crons[]?; .prompt | startswith("/steward --tend"))
 ' <<<"$input")
 
