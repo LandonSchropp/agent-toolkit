@@ -87,13 +87,13 @@ function editor_list_workspaces() {
 }
 
 # Opens a workspace labeled <label> on the project's worktree for <branch>, creating either when it
-# doesn't exist, nests it under the current workspace, waits for its agent to become ready, and prints
-# the workspace's ID.
+# doesn't exist, places it under the current dispatcher or beside the current workspace, waits for its
+# agent to become ready, and prints the workspace's ID.
 #
 # Usage: editor_open_workspace <project> <branch> <label>
 function editor_open_workspace() {
   local project="$1" branch="$2" label="$3"
-  local timeout_seconds=30 repository second workspace="" pane=""
+  local timeout_seconds=30 repository second workspace="" pane="" parent=""
 
   repository="$(herdr-project list --json | jq --raw-output --arg name "$project" \
     'first(.[] | select(.name == $name) | .path) // empty')"
@@ -131,9 +131,16 @@ function editor_open_workspace() {
 
   herdr workspace rename "$workspace" "$label" >/dev/null
 
-  # Nest it under the workspace that opened it. The workspace is still usable when that fails.
-  if [[ -n "${HERDR_WORKSPACE_ID:-}" && "$HERDR_WORKSPACE_ID" != "$workspace" ]]; then
-    herdr-group nest --workspace "$workspace" --parent "$HERDR_WORKSPACE_ID" >&2 || true
+  # A dispatcher's workspaces go under it, and any other workspace's go beside it. The workspace is
+  # still usable when that fails.
+  parent="$(herdr workspace list | jq --raw-output --arg id "${HERDR_WORKSPACE_ID:-}" \
+    '.result.workspaces[] | select(.workspace_id == $id) | .tokens // {} |
+      if .project == "orchestrate" then empty
+      elif .status == "orchestration" then $id
+      else .parent // empty end')" || true
+
+  if [[ -n "$parent" && "$parent" != "$workspace" ]]; then
+    herdr-group nest --workspace "$workspace" --parent "$parent" >&2 || true
   fi
 
   if ! herdr agent wait "$pane" --until idle --timeout "$((timeout_seconds * 1000))" >/dev/null; then
