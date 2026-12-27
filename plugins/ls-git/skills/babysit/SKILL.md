@@ -11,12 +11,11 @@ The workspace stays open the whole time. Never close it while any of its pull re
 
 ## Start
 
-1. Once the pull requests are posted for review, use the `herdr-group` skill to move the workspace to In Review.
-2. Register every pull request, even one you think is already registered. (Adding pull requests is idempotent.)
+Register every pull request, even one you think is already registered. (Adding pull requests is idempotent.)
 
-   ```bash
-   herdr-pull-request-status add --workspace "$HERDR_WORKSPACE_ID" --url <url>
-   ```
+```bash
+herdr-pull-request-status add --workspace "$HERDR_WORKSPACE_ID" --url <url>
+```
 
 Pull requests stay registered until the workspace closes, including merged and closed ones. Remove one only when the user explicitly asks you to:
 

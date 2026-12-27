@@ -1,5 +1,5 @@
 {
-  "description": "Runs git town commands without an interactive terminal, and starts babysitting each pull request as soon as it's opened.",
+  "description": "Runs git town commands without an interactive terminal, starts babysitting each pull request as soon as it's opened, and tells herdr when a session is watching pull requests.",
   "hooks": {
     "PreToolUse": [
       {
@@ -19,6 +19,26 @@
           {
             "type": "command",
             "command": "${CLAUDE_PLUGIN_ROOT}/hooks/babysit-new-pull-request.sh"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/report-watch.sh"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/report-watch.sh"
           }
         ]
       }
