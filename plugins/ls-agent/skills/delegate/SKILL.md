@@ -21,7 +21,7 @@ A skill goes to the repository it is already in. A new one goes to `personal-age
 
 ## Writing the Prompt
 
-The receiving agent has none of this conversation, and nothing it replies reaches you. A prompt saying "turn what we just did into a skill" is worthless to it. State, in the task's own terms:
+The receiving agent has none of this conversation, and you won't see its replies. A prompt saying "turn what we just did into a skill" is worthless to it. State, in the task's own terms:
 
 - What the task is, in full. Where it came from a Linear issue, give the issue's URL rather than repeating its contents.
 - What already happened that the agent needs to know, and where: repository, files, commits.
@@ -34,6 +34,7 @@ Then tell the agent:
 - That the user did not read the prompt and that it should proceed on its best judgment, or it stalls waiting on an answer. Leave this out of a prompt the user carries over, since they will have read it.
 - To follow its own repository's conventions and review process rather than anything inferred from your prompt.
 - To run `ls-agent:plan` before starting on the task, unless the task would fit in a single commit. Skip planning for those and implement directly.
+- To message its parent session right before it closes its own workspace. The message names the workspace by its label, says it's closing and how the work ended, and says no reply is needed. The agent looks the parent up at that point, since the user can move workspaces. `herdr-group list --json` gives the `parent` of `$HERDR_WORKSPACE_ID`, the `ls-editor:editor` skill's `list-workspaces.sh` gives the session there, and the `ls-agent:delegate` skill's `session-name.sh` gives the name to send to. When there's no parent or its session can't be reached, the agent closes without sending.
 
 ## Sending
 
@@ -51,7 +52,7 @@ When `session-name.sh` fails, `ListAgents` doesn't show its name, or the session
 
 ## Telling the User
 
-Delegation is final. Say what was sent and where, then stop — never tell the user the agent will "report back" or "let you know" when it's done. Nothing it does flows back through this session; the user checks its progress by watching its workspace directly.
+Delegation is final. Say what was sent and where, then stop — never tell the user the agent will "report back" or "let you know" when it's done. The agent sends only a closing message, and only to its parent session. The user checks its progress by watching its workspace directly.
 
 ## Rationalizations
 
@@ -62,4 +63,4 @@ Delegation is final. Say what was sent and where, then stop — never tell the u
 | "I'll reference what we just did"              | The receiving agent was not here. Spell it out.                                   |
 | "I'll reuse the running agent, it's faster"    | A fresh worktree keeps the work on its own branch. Reuse only when asked.         |
 | "I'll paste in the Linear issue's description" | Give the URL. The agent reads the issue itself; the issue is the source of truth. |
-| "I'll say it'll report back when it's done"    | Delegation is final. Nothing reaches this session; the user checks the workspace. |
+| "I'll say it'll report back when it's done"    | Delegation is final. The agent sends only a closing message, to its parent.       |

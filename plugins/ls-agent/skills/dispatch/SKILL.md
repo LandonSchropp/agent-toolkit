@@ -42,6 +42,8 @@ Each time you open a workspace for a task, register it with the label you gave i
 scripts/track-workspace.sh --session ${CLAUDE_SESSION_ID} --workspace <workspace-id> --label <label>
 ```
 
+An agent also messages this session right before it closes its workspace. Note how the work ended, then end the turn. The task isn't done until the hook reports the closing, since the close can still fail.
+
 When a workspace closes, its task is done. Workspaces close themselves once their work lands, or the user closes them; never close one yourself. If it was one of your tasks, stop tracking it as outstanding, and never reopen it, re-delegate it, or treat the closing as a crash to recover from. Once every task you started for the current stage has finished, go back to step 3. Until then, propose nothing, even when a task in a later stage has nothing left to wait on.
 
 ## Staying Quiet
