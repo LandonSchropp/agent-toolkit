@@ -12,6 +12,14 @@ Read the reference for the kind of artifact you're making before you start on it
 
 For a slide deck, use the `ls-writing:presentation` skill.
 
+## Opening
+
+At the top of the artifact, go straight from the title to the content, with no description, subtitle or intro in between. The user finds these useless and has them deleted. Put a detail that matters in the section it belongs to.
+
+When the whole artifact is one image or diagram, put a single sentence under the title that sums up what it shows.
+
+Follow this over the artifact server's guide, which has documents open with their conclusion.
+
 ## Color
 
 Give items of the same kind the same visual treatment, including the bars in a chart and the boxes in a diagram. They can be different colors when the color shows a category, as long as the fill strength, border and text style match. For example, a row of tinted boxes can be blue, green and gray, but a solid dark box among them looks selected. Make one item stand out only when the user asks for it or when it shows a real state, such as selected or failed.
