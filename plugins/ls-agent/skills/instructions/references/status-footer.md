@@ -14,7 +14,7 @@ Use only these statuses:
 - 🔀 Ready to Open Pull Requests: The work is committed in a repository that integrates through pull requests, and its pull requests are ready to open.
 - ✅ Ready to Close: The work is committed and already merged, so only the workspace is left to close. In a repository that integrates through pull requests, this applies only once every pull request has merged. Still applies even if you already removed the git worktree yourself.
 - 🚧 Blocked by <Reason>: Work can't continue until the user answers a question, approves something or fixes a problem. Name the blocker. Approval to merge or close finished work is never a blocker. Use Ready to Merge and Close, Ready to Open Pull Requests or Ready to Close.
-- ⏳ Waiting on <Task>: A background task is running and you'll report back when it finishes. Name the task.
+- ⏳ Waiting on <Task>: Something outside your control has to finish before you report back, such as a window the user has open or a pull request you're watching. Name it. When you need the result of a background command, such as tests or a build, keep waiting inside the turn instead of ending it with this status.
 
 When none apply, leave the footer off. Never add a status that only describes what you did, like "Done" or "Updated the file". The footer is for the user's next move, not a recap.
 

@@ -1,5 +1,5 @@
 {
-  "description": "Wakes a session running the dispatch skill when a workspace it started closes, and, under the orchestrate skill, when a task joins today's daily note.",
+  "description": "Wakes a session running the dispatch skill when a workspace it started closes, and, under the orchestrate skill, when a task joins today's daily note. Asks a session that ends its turn while a background command runs whether it needs the result.",
   "hooks": {
     "Stop": [
       {
@@ -9,6 +9,10 @@
             "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/dispatch-events.sh",
             "asyncRewake": true,
             "timeout": 604800
+          },
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/check-background-commands.sh"
           }
         ]
       }
