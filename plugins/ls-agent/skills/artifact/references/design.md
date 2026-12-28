@@ -6,9 +6,9 @@ Work on the canvas from the first mockup. Create it from the Design type and fol
 
 ## The Canvas
 
-- **Full versions:** The top row shows variations of the whole design, each combining the key ideas and decisions so far in a different way. Number and letter it like any other row. Name the variations each one uses in its description, and update them all with each pick.
+- **Full versions:** The top row shows variations of the whole design, each combining the key ideas and decisions so far in a different way. Number and letter it like any other row. Use the description in each one's title to list the variations it uses, such as "1B. Quietest: 4B + 5C + 6C". When they don't all fit, list only the ones that differ between the full versions. Update every full version with each pick.
 - **Topics:** Each row below it is one topic, titled with its number and a short name or question, such as "7. Where do archived items go?". A topic is often a decision to make, but it can also be an area to explore.
-- **Variations:** Each artboard in a row is one variation. Inside it, put its code, a short name and a one-line description above the design.
+- **Variations:** Each artboard in a row is one variation, and it contains only the design. Label it through the `title` of its entry in `boards` in `project/canvas.json`, written as a code, a name and a short description, such as "7B. Drawer: Slides in from the left". Keep every artboard's whole title to about 40 characters, and shorter on a narrow artboard, because the canvas cuts it off at the artboard's width when the user zooms out.
 
 Variations in a topic's row differ only in that topic. Give them the same realistic data, and show an excerpt when the topic is small. For a detail such as an icon, show it at real size in place, plus an enlarged copy.
 
@@ -29,7 +29,7 @@ Animations stay frozen on the canvas. For an artboard with one, set `"is_interac
 
 ## Acting on Answers
 
-- **A pick:** Apply it to the full versions and to every open row, then remove the settled row. Keep any variations the user asks to hold on to, and mark which one is in use.
+- **A pick:** Apply it to the full versions and to every open row, then remove the settled row. Keep any variations the user asks to hold on to, and mark the one in use in its title, such as "7B. Drawer (in use): Slides in from the left".
 - **A mix, such as "the concept of 14A with the treatment in 14C":** Replace the row with a new numbered row that combines what they liked. When the answer raises two separate questions, make two rows.
 - **"Anything else along those lines?":** Add variations close to the one they liked to the same row, and keep that one for comparison.
 
