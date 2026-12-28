@@ -1,13 +1,8 @@
----
-name: design
-description: Use when working in Claude Design, such as creating a Claude Design canvas or artifact, changing one, or adding variations to it, before making the first artboard.
----
-
 # Design
 
 Split the design into topics, and show variations of each one side by side on a Claude Design canvas. Number the topics and letter their variations, so every variation has a code, such as "7B".
 
-Work on the canvas from the first mockup. Create it from the Design type and follow that type's instructions, except where this skill differs.
+Work on the canvas from the first mockup. Create it from the Design type and follow that type's instructions, except where this reference differs.
 
 ## The Canvas
 
