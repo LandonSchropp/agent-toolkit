@@ -19,13 +19,13 @@ Use this script in place of `herdr-project open`. Invoke the `herdr-project` ski
 
 `--parent` decides where the workspace goes in the sidebar:
 
-- **Under the current workspace:** Pass `"$HERDR_WORKSPACE_ID"` when the work is part of the current workspace's work, such as a task this session is dispatching.
-- **Beside the current workspace:** Pass the current workspace's own parent for any other work, such as a side quest. This prints it, or `none` when the current workspace is at the root:
+- **Beside the current workspace:** This is the usual place. Pass the current workspace's own parent. This prints it, or `none` when the current workspace is at the root:
 
   ```bash
   herdr-group list --json | jq --raw-output --arg id "$HERDR_WORKSPACE_ID" '.[] | select(.workspace_id == $id) | .parent // "none"'
   ```
 
+- **Under the current workspace:** Pass `"$HERDR_WORKSPACE_ID"` when this session is dispatching the work, or when it's opening several related workspaces.
 - **Under another workspace:** Pass its label or ID when the work is part of that workspace's work.
 - **At the root:** Pass `none` when the user asks for it, or when this session isn't in a workspace.
 

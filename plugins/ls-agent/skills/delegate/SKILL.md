@@ -11,7 +11,7 @@ Hand a task to another Claude Code session, running inside herdr on the user's M
 
 Pick the project the task belongs to. When that isn't clear, ask the user.
 
-Default to a fresh worktree so the work lands on its own branch. Use the `ls-editor:open-workspace` skill, which returns the workspace ID. When this session is dispatching, make this workspace its parent.
+Default to a fresh worktree so the work lands on its own branch. Use the `ls-editor:open-workspace` skill, which returns the workspace ID.
 
 Send to an already-running agent only when the user asks, or when the task needs that session's state. Find its workspace with the `ls-editor:editor` skill's `list-workspaces.sh`, matching an agent's `path`: the project path for its main checkout, or `~/.herdr/worktrees/<project>/` for a worktree, whose last segment is the branch name slugified. When the task names the workspace by its project, match its `project` instead. Look the workspace up each time, since workspace IDs change. The script works from any terminal on the Mac, inside herdr or not.
 

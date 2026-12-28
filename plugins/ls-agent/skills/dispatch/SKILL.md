@@ -24,7 +24,7 @@ Workspaces without the prefix that the user opened themselves are work they chos
 
 1. Get the parallelization, which lives at `/tmp/[slugified-title].md`. Use the `ls-agent:parallelize` skill if there isn't one yet. Work through it one stage at a time.
 2. Start listening (see [Waking Up](#waking-up)). When the work has a prefix, register the prefixed workspaces (see [The Project's Prefix](#the-projects-prefix)).
-3. Propose the next stage's tasks to start, along with any earlier task the user passed over. Start only the ones the user picks. Use the `ls-agent:delegate` skill once per task.
+3. Propose the next stage's tasks to start, along with any earlier task the user passed over. Start only the ones the user picks. Use the `ls-agent:delegate` skill once per task, and open each task's workspace as a child of this one.
 4. Report what was started: the task, its project, and the workspace label.
 5. End the turn. The hook wakes you when a workspace closes.
 
