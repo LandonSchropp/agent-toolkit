@@ -17,7 +17,8 @@ function print_help() {
   echo "refuses rather than closing it."
   echo
   echo "A mode with no changes to review prints an error and exits 1 without opening"
-  echo "a review."
+  echo "a review. If Hunk doesn't register within about 10 seconds, closes the tab and"
+  echo "exits 1."
   echo
   echo "Modes:"
   echo
@@ -115,6 +116,23 @@ function review_tab() {
   pid="$(cat "$state/pid" 2>/dev/null)" || return 0
   hunk session list --json | jq --exit-status --argjson pid "$pid" 'any(.sessions[]; .pid == $pid)' >/dev/null &&
     cat "$state/tab" || true
+}
+
+# Record the process ID Hunk registered with, or fail when this tab's Hunk hasn't registered yet.
+function record_hunk_pid() {
+  local group pid
+
+  group="$(cat "$state/pid" 2>/dev/null)" || return 1
+  [[ -n "$group" ]] || return 1
+
+  for pid in $(hunk session list --json | jq '.sessions[].pid'); do
+    if [[ "$(ps -o pgid= -p "$pid" | tr -d ' ')" == "$group" ]]; then
+      echo "$pid" >"$state/pid"
+      return 0
+    fi
+  done
+
+  return 1
 }
 
 directory=""
@@ -288,18 +306,20 @@ else
   echo "${hunk_arguments[0]}" >"$state/subcommand"
   pwd -P >"$state/directory"
 
-  # The tab's shell evaluates this string, so every word is quoted for it. It records the shell's PID,
-  # which `exec` hands to Hunk.
+  # The tab's shell evaluates this string, so every word is quoted for it.
   printf -v command 'echo $$ > %q; exec %s' "$state/pid" "$(printf '%q ' hunk "${hunk_arguments[@]}")"
 
   "$(dirname "$0")/../../editor/scripts/run-command.sh" \
     --command "$command" --name "$name" --background >"$state/tab"
 
   # Wait for this tab's Hunk to register.
-  for _ in {1..20}; do
-    pid="$(cat "$state/pid" 2>/dev/null)" &&
-      hunk session list --json | jq --exit-status --argjson pid "$pid" 'any(.sessions[]; .pid == $pid)' >/dev/null &&
-      break
+  attempts=0
+  until record_hunk_pid; do
+    if ((++attempts == 20)); then
+      editor_close_tab "$(cat "$state/tab")" 2>/dev/null || true
+      echo "Error: Hunk didn't register in time in the $name tab." >&2
+      exit 1
+    fi
     sleep 0.5
   done
 fi
